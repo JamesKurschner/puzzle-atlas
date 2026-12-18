@@ -50,6 +50,8 @@ struct GameDetailView: View {
                 Text(game.howToPlay).font(.callout)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.paper)
         .navigationTitle(game.title)
         .tint(game.tint)
     }

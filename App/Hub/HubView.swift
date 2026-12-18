@@ -16,6 +16,8 @@ struct HubView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    NavigationLink(value: "passport") { JourneyCard() }
+                        .buttonStyle(.plain)
                     StatsHeader()
                     FeaturedCard(game: GameCatalog.featured()) { game in
                         playing = ActiveGame(game: game, request: PuzzleRequest(
@@ -42,13 +44,15 @@ struct HubView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Puzzle Nook")
+            .background(Theme.paper)
+            .navigationTitle("Puzzle Atlas")
             .toolbar {
                 Button("Settings", systemImage: "gearshape") { showSettings = true }
             }
             .navigationDestination(for: String.self) { id in
-                if let game = GameCatalog.game(id) {
+                if id == "passport" {
+                    PassportView()
+                } else if let game = GameCatalog.game(id) {
                     GameDetailView(game: game) { request in
                         playing = ActiveGame(game: game, request: request)
                     }
@@ -68,7 +72,7 @@ private struct StatsHeader: View {
     var body: some View {
         HStack(spacing: 12) {
             stat("\(progress.streak)", "Day streak", "flame.fill", .orange)
-            stat("\(progress.totalSolved)", "Solved", "checkmark.circle.fill", .green)
+            stat("\(progress.stampTotal)", "Stamps", "seal.fill", Theme.ink)
             stat("\(progress.hints)", "Hints", "lightbulb.fill", .yellow)
         }
     }
@@ -81,7 +85,35 @@ private struct StatsHeader: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct JourneyCard: View {
+    @Environment(ProgressStore.self) private var progress
+
+    var body: some View {
+        let position = progress.position
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Text(position.current.flag).font(.system(size: 44))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("YOU ARE IN").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text(position.current.city).font(.title2.bold())
+                    Text(position.current.country).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                VStack(spacing: 2) {
+                    Image(systemName: "book.closed.fill").font(.title2)
+                    Text("Passport").font(.caption2.bold())
+                }
+                .foregroundStyle(Theme.ink)
+            }
+            JourneyProgress(position: position, compact: true)
+        }
+        .padding()
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.ink.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
     }
 }
 
@@ -137,7 +169,7 @@ private struct DailyRow: View {
                                 Text(game.title).font(.footnote.weight(.semibold))
                             }
                             .frame(width: 96, height: 96)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
                         }
                         .buttonStyle(.plain)
                     }
@@ -164,6 +196,6 @@ private struct GameCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
     }
 }

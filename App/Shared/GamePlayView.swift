@@ -12,7 +12,7 @@ struct GamePlayView: View {
 
     @State private var startDate = Date()
     @State private var finishSeconds: Int?
-    @State private var newBest = false
+    @State private var win: ProgressStore.WinResult?
     @State private var pendingHint: (() -> Void)?
     @State private var showHintOffer = false
     @State private var showHelp = false
@@ -42,9 +42,9 @@ struct GamePlayView: View {
                     }
                 }
                 .overlay {
-                    if let seconds = finishSeconds {
+                    if let seconds = finishSeconds, let win {
                         CompletionCard(
-                            game: game, request: request, seconds: seconds, newBest: newBest,
+                            game: game, request: request, seconds: seconds, win: win,
                             onNext: goNext, onDone: finishAndClose)
                         .transition(.scale.combined(with: .opacity))
                     }
@@ -74,7 +74,7 @@ struct GamePlayView: View {
     private func handleSolved() {
         guard finishSeconds == nil else { return }
         let seconds = max(1, Int(Date().timeIntervalSince(startDate)))
-        newBest = progress.recordWin(request, seconds: seconds)
+        win = progress.recordWin(request, seconds: seconds)
         finishSeconds = seconds
     }
 
@@ -105,7 +105,7 @@ struct GamePlayView: View {
             }
             request = PuzzleRequest(gameID: game.id, difficulty: request.difficulty, mode: .level(next))
             finishSeconds = nil
-            newBest = false
+            win = nil
             startDate = Date()
         }
     }
@@ -122,19 +122,38 @@ private struct CompletionCard: View {
     let game: GameInfo
     let request: PuzzleRequest
     let seconds: Int
-    let newBest: Bool
+    let win: ProgressStore.WinResult
     let onNext: () -> Void
     let onDone: () -> Void
 
+    @State private var stamped = false
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(game.tint)
-                .symbolEffect(.bounce, value: seconds)
+        VStack(spacing: 14) {
+            StampView(game: game, size: 96, seed: seconds)
+                .scaleEffect(stamped ? 1 : 2.2)
+                .opacity(stamped ? 1 : 0)
+                .rotationEffect(.degrees(stamped ? -8 : -30))
             Text("Solved!").font(.largeTitle.bold())
-            Text("Time \(seconds.clockString)" + (newBest ? "  ·  New best!" : ""))
+            Text("Time \(seconds.clockString)" + (win.newBest ? "  ·  New best!" : ""))
                 .foregroundStyle(.secondary)
+
+            if let arrived = win.arrived {
+                VStack(spacing: 4) {
+                    Text(arrived.flag).font(.system(size: 44))
+                    Text("Welcome to \(arrived.city)!").font(.headline)
+                    Text(arrived.fact).font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(Theme.paper, in: RoundedRectangle(cornerRadius: 16))
+            } else {
+                JourneyProgress(position: win.position, compact: true)
+                Text(win.stamps == 0 ? "Already stamped today"
+                     : "+\(win.stamps) stamp\(win.stamps == 1 ? "" : "s") in \(win.stampedAt.city) \(win.stampedAt.flag)")
+                    .font(.subheadline.weight(.semibold))
+            }
+
             Button(action: onNext) {
                 Text(request.isDaily ? "Play more levels" : "Next level")
                     .frame(maxWidth: .infinity)
@@ -143,10 +162,14 @@ private struct CompletionCard: View {
             .tint(game.tint)
             Button("Done", action: onDone)
         }
-        .padding(28)
+        .padding(24)
         .frame(maxWidth: 340)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28))
         .shadow(radius: 20)
         .padding()
+        .sensoryFeedback(.success, trigger: stamped)
+        .onAppear {
+            withAnimation(.spring(duration: 0.35, bounce: 0.4).delay(0.15)) { stamped = true }
+        }
     }
 }

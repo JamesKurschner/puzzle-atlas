@@ -9,7 +9,7 @@
       "localizations" : [
         { "description" : "Remove between-puzzle ads forever.", "displayName" : "Remove Ads", "locale" : "en_US" }
       ],
-      "productID" : "com.puzzlenook.app.removeads",
+      "productID" : "com.puzzleatlas.app.removeads",
       "referenceName" : "Remove Ads",
       "type" : "NonConsumable"
     }

@@ -25,7 +25,7 @@ jobs:
         run: xcodegen
       - name: Build for simulator
         run: |
-          xcodebuild -project PuzzleNook.xcodeproj -scheme PuzzleNook \
+          xcodebuild -project PuzzleAtlas.xcodeproj -scheme PuzzleAtlas \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -50
           exit ${PIPESTATUS[0]}

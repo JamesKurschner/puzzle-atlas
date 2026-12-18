@@ -12,8 +12,26 @@ final class ProgressStore {
         var dailyDone: [DayKey] = []
     }
 
+    /// A passport stamp: earned for each solved puzzle, at the destination the player was in.
+    struct Stamp: Codable, Hashable {
+        let gameID: String
+        let destination: Int
+        let value: Int
+        let day: DayKey
+    }
+
+    /// What a win earned, for the completion card.
+    struct WinResult {
+        let newBest: Bool
+        let stamps: Int
+        let stampedAt: Destination
+        let arrived: Destination?
+        let position: Atlas.Position
+    }
+
     struct Saved: Codable {
         var games: [String: GameProgress] = [:]
+        var stamps: [Stamp] = []
         var hints: Int = 3
         var lastStreakDay: DayKey?
         var streak: Int = 0
@@ -70,9 +88,33 @@ final class ProgressStore {
 
     var totalSolved: Int { saved.totalSolved }
 
-    /// Records a win and returns true if it was a new best time.
+    // MARK: Journey
+
+    var stampTotal: Int { saved.stamps.reduce(0) { $0 + $1.value } }
+    var position: Atlas.Position { Atlas.position(stamps: stampTotal) }
+
+    func stamps(at destination: Int) -> [Stamp] {
+        saved.stamps.filter { $0.destination == destination }
+    }
+
+    /// Records a win: best time, level, daily streak and passport stamps.
     @discardableResult
-    func recordWin(_ request: PuzzleRequest, seconds: Int) -> Bool {
+    func recordWin(_ request: PuzzleRequest, seconds: Int) -> WinResult {
+        let before = position
+        var earned = request.isDaily ? Atlas.stampsPerDaily : Atlas.stampsPerLevel
+        if case .daily(let day) = request.mode, isDailyDone(request.gameID, day: day) {
+            earned = 0   // replaying a finished daily doesn't earn stamps again
+        }
+        if earned > 0 {
+            saved.stamps.append(Stamp(gameID: request.gameID, destination: before.current.index, value: earned, day: .today))
+        }
+        let after = position
+        let arrived = after.current != before.current ? after.current : nil
+        let isBest = recordGame(request, seconds: seconds)
+        return WinResult(newBest: isBest, stamps: earned, stampedAt: before.current, arrived: arrived, position: after)
+    }
+
+    private func recordGame(_ request: PuzzleRequest, seconds: Int) -> Bool {
         var g = saved.games[request.gameID] ?? GameProgress()
         g.solved += 1
         saved.totalSolved += 1

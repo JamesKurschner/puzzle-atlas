@@ -6,7 +6,7 @@ import StoreKit
 @MainActor
 final class StoreManager {
     /// Must match the product id you create in App Store Connect.
-    static let removeAdsID = "com.puzzlenook.app.removeads"
+    static let removeAdsID = "com.puzzleatlas.app.removeads"
 
     private(set) var product: Product?
     private(set) var adsRemoved: Bool = UserDefaults.standard.bool(forKey: "adsRemoved")

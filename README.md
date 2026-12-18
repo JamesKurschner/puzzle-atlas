@@ -1,10 +1,10 @@
-# Puzzle Nook (working title)
+# Puzzle Atlas (working title)
 
 An offline, single-player iOS puzzle collection. Every game is an equal part of the
 collection (the hub features a different "game of the day"), and new games plug in with
 one view and one catalog entry.
 
-**Games in v0.2 (11)**
+**Games in v0.3 (14)**
 
 | Category | Game | What it is |
 |---|---|---|
@@ -15,10 +15,19 @@ one view and one catalog entry.
 | Words | Crossword | Free-form crossword from 360 original clues |
 | Words | Word Seek | Themed word search (12 themes) |
 | Words | Scramble | Unjumble five words, clue available |
+| Words | Code Breaker | Cryptogram: crack a letter-swap code |
 | Numbers | Sudoku | 9×9 with notes and digit counts |
 | Numbers | Slide Tiles | 3×3 to 5×5 sliding number puzzle |
+| Numbers | Target Number | Combine numbers with + − × ÷ to hit the target |
+| Quick Play | Color Sort | Pour balls between tubes until each holds one color |
 | Quick Play | Pairs | Memory match with 24 picture cards |
 | Quick Play | Maze Runner | Swipe a ball through a generated maze |
+
+**The journey (Puzzle Atlas theme):** every solved puzzle stamps the player's passport
+(daily puzzles give 2 stamps, the first time). Stamps move the player along a 25-stop world
+tour, from Lisbon to Antarctica, and each new destination opens with a postcard fact. The
+passport shows every stamp, so trying all the games fills it faster. Stops and facts live
+in `Packages/PuzzleKit/Sources/PuzzleKit/Atlas/Atlas.swift`.
 
 All puzzles are generated on the device and checked by tests: sudoku and Sun & Moon
 always have exactly one answer, Pixel Logic never needs guessing, slide and light
@@ -38,10 +47,10 @@ No servers, no paid art (icons are Apple SF Symbols), no accounts.
 ## Project layout
 
 ```
-project.yml                 XcodeGen spec (creates PuzzleNook.xcodeproj)
+project.yml                 XcodeGen spec (creates PuzzleAtlas.xcodeproj)
 Packages/PuzzleKit/         Pure-Swift puzzle engines + tests (runs on Mac or Linux)
 App/
-  PuzzleNookApp.swift       App entry
+  PuzzleAtlasApp.swift       App entry
   Core/GameCatalog.swift    The list of games  <- add new games here
   Core/ProgressStore.swift  Levels, best times, dailies, streak, hints (on device)
   Hub/                      Home screen, game detail, settings
@@ -58,8 +67,8 @@ You need a Mac with Xcode 16 or newer.
 
 ```bash
 brew install xcodegen
-xcodegen                    # creates PuzzleNook.xcodeproj
-open PuzzleNook.xcodeproj
+xcodegen                    # creates PuzzleAtlas.xcodeproj
+open PuzzleAtlas.xcodeproj
 ```
 
 Pick an iPhone simulator and press Run. Swift Package Manager downloads the
@@ -88,10 +97,10 @@ cd Packages/PuzzleKit && swift test
    In AdMob > Privacy & messaging, create a GDPR message and an IDFA explainer
    (the app already shows them through Google's UMP SDK).
 3. **In-app purchase:** in App Store Connect create a Non-Consumable with id
-   `com.puzzlenook.app.removeads` (or change `StoreManager.removeAdsID`).
+   `com.puzzleatlas.app.removeads` (or change `StoreManager.removeAdsID`).
 4. **App Store privacy label:** declare the data the Google Mobile Ads SDK collects
    (see Google's "Data disclosure" page). The app itself collects nothing.
-5. Pick the final name and icon. "Puzzle Nook" and the icon are placeholders;
+5. Pick the final name and icon. "Puzzle Atlas" and the icon are placeholders;
    check the name is free on the App Store first.
 
 ## Add a new game
@@ -126,7 +135,7 @@ content upgrade.
 
 ## Status
 
-- Puzzle engines: compiled and tested on Swift 6.0 (Linux): 13 tests pass, covering
+- Puzzle engines: compiled and tested on Swift 6.0 (Linux): 17 tests pass, covering
   every game's generator (determinism, validity, unique or guaranteed solutions).
 - iOS app (SwiftUI): written for iOS 17, **not yet compiled in Xcode**, because the
   first build was made on Linux. Expect a few small compile fixes on the first

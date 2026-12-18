@@ -194,3 +194,79 @@ final class MoreGamesTests: XCTestCase {
         }
     }
 }
+
+final class AtlasTests: XCTestCase {
+    func testJourney() {
+        XCTAssertEqual(Atlas.route.count, 25)
+        XCTAssertEqual(Atlas.position(stamps: 0).current.city, "Lisbon")
+        XCTAssertEqual(Atlas.position(stamps: 3).current.city, "Lisbon")
+        XCTAssertEqual(Atlas.position(stamps: 4).current.city, "Paris")
+        XCTAssertEqual(Atlas.position(stamps: 4).progress, 0)
+        XCTAssertEqual(Atlas.position(stamps: 4).legCost, 5)
+        let end = Atlas.position(stamps: Atlas.thresholds.last!)
+        XCTAssertEqual(end.current.city, "Antarctica")
+        XCTAssertNil(end.next)
+        XCTAssertEqual(Atlas.position(stamps: 99_999).current.city, "Antarctica")
+        XCTAssertEqual(Atlas.thresholds, Atlas.thresholds.sorted())
+    }
+}
+
+final class BatchThreeTests: XCTestCase {
+    func testColorSortSolvable() {
+        for d in Difficulty.allCases {
+            for n in 1...5 {
+                let s = ColorSortGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertFalse(s.isSolved)
+                guard let moves = ColorSortSolver.solve(s, nodeLimit: 60_000) else { return XCTFail("unsolvable") }
+                var play = s
+                for (a, b) in moves { XCTAssertGreaterThan(play.move(from: a, to: b), 0) }
+                XCTAssertTrue(play.isSolved)
+            }
+        }
+    }
+
+    func testCryptogram() {
+        for d in Difficulty.allCases {
+            for n in 1...10 {
+                let c = CryptogramGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertEqual(c.cipher.count, 26)
+                XCTAssertTrue(c.cipher.allSatisfy { $0.key != $0.value })
+                let decoded = String(c.encoded.map { ch in c.decoder[String(ch)].map(Character.init) ?? ch })
+                XCTAssertEqual(decoded, c.phrase)
+            }
+        }
+    }
+
+    func testTargetReachable() {
+        for d in Difficulty.allCases {
+            for n in 1...20 {
+                let t = TargetGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertEqual(evaluate(t.solution), t.target, t.solution)
+                // Solution only uses available numbers.
+                var pool = t.numbers
+                for num in t.solution.split(whereSeparator: { !$0.isNumber }).compactMap({ Int($0) }) {
+                    guard let i = pool.firstIndex(of: num) else { return XCTFail("uses \(num) not in \(t.numbers)") }
+                    pool.remove(at: i)
+                }
+            }
+        }
+    }
+
+    /// Tiny evaluator for fully parenthesized expressions.
+    private func evaluate(_ s: String) -> Int {
+        var tokens = Array(s.replacingOccurrences(of: "(", with: " ( ").replacingOccurrences(of: ")", with: " ) ")
+            .split(separator: " ").map(String.init))
+        tokens = ["("] + tokens + [")"]
+        var i = 0
+        func expr() -> Int {
+            if tokens[i] == "(" {
+                i += 1
+                let a = expr(); let op = tokens[i]; i += 1; let b = expr()
+                i += 1 // ")"
+                switch op { case "+": return a + b; case "−": return a - b; case "×": return a * b; default: return a / b }
+            }
+            let v = Int(tokens[i])!; i += 1; return v
+        }
+        return expr()
+    }
+}

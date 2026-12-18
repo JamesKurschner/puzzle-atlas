@@ -62,7 +62,17 @@ enum GameCatalog {
             symbol: "textformat.abc", tint: .blue, category: .words,
             howToPlay: "Tap the letter tiles in order to spell the hidden word. Stuck? Show the clue for free, or use a hint to lock in the next letter.",
             makeView: { AnyView(ScrambleGameView(request: $0)) }),
+        GameInfo(
+            id: "cipher", title: "Code Breaker", tagline: "Crack the secret message",
+            symbol: "key.fill", tint: .brown, category: .words,
+            howToPlay: "Every letter in the message has been swapped for another. Tap a code letter and type what you think it stands for; every copy updates at once. A few letters start unlocked.",
+            makeView: { AnyView(CipherGameView(request: $0)) }),
         // Numbers
+        GameInfo(
+            id: "target", title: "Target Number", tagline: "Make the number with + − × ÷",
+            symbol: "target", tint: .red, category: .numbers,
+            howToPlay: "Tap a number, an operation, then another number to combine them. The result becomes a new tile. Reach the target exactly. You don't have to use every number.",
+            makeView: { AnyView(TargetGameView(request: $0)) }),
         GameInfo(
             id: "sudoku", title: "Sudoku", tagline: "Classic number place",
             symbol: "number.square", tint: .orange, category: .numbers,
@@ -74,6 +84,11 @@ enum GameCatalog {
             howToPlay: "Tap a tile in the same row or column as the gap to slide it. Arrange the tiles 1, 2, 3… left to right, top to bottom, with the gap last.",
             makeView: { AnyView(SlideGameView(request: $0)) }),
         // Quick play
+        GameInfo(
+            id: "colorsort", title: "Color Sort", tagline: "One color per tube",
+            symbol: "testtube.2", tint: .purple, category: .quick,
+            howToPlay: "Tap a tube, then another, to pour the top ball across. A ball can only land on the same color or in an empty tube. Finish with every tube holding a single color.",
+            makeView: { AnyView(ColorSortGameView(request: $0)) }),
         GameInfo(
             id: "pairs", title: "Pairs", tagline: "Test your memory",
             symbol: "rectangle.on.rectangle", tint: .mint, category: .quick,

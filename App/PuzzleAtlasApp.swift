@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct PuzzleNookApp: App {
+struct PuzzleAtlasApp: App {
     @State private var progress = ProgressStore()
     @State private var store = StoreManager()
     @State private var ads = AdsManager()

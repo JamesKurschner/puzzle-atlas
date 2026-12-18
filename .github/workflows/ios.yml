@@ -24,8 +24,12 @@ jobs:
       - name: Generate project
         run: xcodegen
       - name: Build for simulator
+        shell: bash {0}
         run: |
           xcodebuild -project PuzzleAtlas.xcodeproj -scheme PuzzleAtlas \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -50
-          exit ${PIPESTATUS[0]}
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+          status=$?
+          grep -E "error:|\*\* BUILD" build.log | sort -u | head -200
+          tail -20 build.log
+          exit $status

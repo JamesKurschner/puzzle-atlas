@@ -28,6 +28,7 @@ targets:
       - package: PuzzleKit
       - package: GoogleMobileAds
       - package: UserMessagingPlatform
+        product: GoogleUserMessagingPlatform
     info:
       path: Config/Info.plist
       properties:

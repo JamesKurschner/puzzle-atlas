@@ -137,6 +137,6 @@ content upgrade.
 
 - Puzzle engines: compiled and tested on Swift 6.0 (Linux): 17 tests pass, covering
   every game's generator (determinism, validity, unique or guaranteed solutions).
-- iOS app (SwiftUI): written for iOS 17, **not yet compiled in Xcode**, because the
-  first build was made on Linux. Expect a few small compile fixes on the first
-  Xcode build; the GitHub workflow will show them too.
+- iOS app (SwiftUI): builds on GitHub's macOS runners. Every push also launches the app
+  in an iPhone simulator and screenshots the hub and every game to the `ci-screenshots`
+  branch.

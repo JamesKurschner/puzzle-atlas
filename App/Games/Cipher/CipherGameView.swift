@@ -34,6 +34,7 @@ private struct CipherPlay: View {
                 Spacer()
                 HintButton { hint() }
             }
+            .controlBar()
             ScrollView {
                 FlowLayout(spacing: 14) {
                     ForEach(Array(puzzle.encoded.split(separator: " ").enumerated()), id: \.offset) { _, word in
@@ -45,7 +46,9 @@ private struct CipherPlay: View {
                     }
                 }
                 .padding(.vertical)
+                .frame(maxWidth: .infinity)
             }
+            .boardCard(padding: 12)
             LetterKeyboard(onLetter: { type(String($0)) }, onDelete: { type(nil) })
         }
         .padding(.top, 8)
@@ -62,7 +65,7 @@ private struct CipherPlay: View {
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                     .foregroundStyle(lockedCodes.contains(code) ? Theme.ink : (duplicate ? .red : .primary))
                     .frame(width: 26, height: 30)
-                    .background(isSelected ? Color.yellow.opacity(0.6) : Theme.card, in: RoundedRectangle(cornerRadius: 5))
+                    .background(isSelected ? AnyShapeStyle(.tint.opacity(0.35)) : AnyShapeStyle(Color(.systemBackground)), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 Rectangle().frame(width: 22, height: 1.5).foregroundStyle(.secondary)
                 Text(code).font(.caption2.monospaced()).foregroundStyle(.secondary)
             }

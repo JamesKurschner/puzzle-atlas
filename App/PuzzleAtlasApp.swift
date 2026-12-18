@@ -9,6 +9,7 @@ struct PuzzleAtlasApp: App {
     var body: some Scene {
         WindowGroup {
             HubView()
+                .fontDesign(.rounded)
                 .environment(progress)
                 .environment(store)
                 .environment(ads)

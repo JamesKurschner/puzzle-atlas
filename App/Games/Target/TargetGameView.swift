@@ -33,10 +33,14 @@ private struct TargetPlay: View {
                 Spacer()
                 HintButton { showSolution = true }
             }
+            .controlBar()
             VStack(spacing: 4) {
                 Text("TARGET").font(.caption.bold()).foregroundStyle(.secondary)
-                Text("\(puzzle.target)").font(.system(size: 64, weight: .heavy, design: .rounded)).foregroundStyle(Theme.ink)
+                Text("\(puzzle.target)").font(.system(size: 64, weight: .heavy, design: .rounded)).foregroundStyle(.tint)
+                    .contentTransition(.numericText())
             }
+            .frame(maxWidth: .infinity)
+            .boardCard(padding: 14)
             if showSolution {
                 Text("One way: \(puzzle.solution)").font(.callout.monospaced()).padding(8)
                     .background(Color.yellow.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
@@ -47,20 +51,19 @@ private struct TargetPlay: View {
                         Text("\(tile.value)")
                             .font(.title.bold().monospacedDigit())
                             .frame(maxWidth: .infinity, minHeight: 64)
-                            .background(first == tile.id ? Color.orange : Theme.card, in: RoundedRectangle(cornerRadius: 14))
                             .foregroundStyle(first == tile.id ? .white : .primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.key(first == tile.id ? Color.orange : Color(.systemBackground)))
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             HStack(spacing: 10) {
                 ForEach(["+", "−", "×", "÷"], id: \.self) { o in
                     Button { if first != nil { op = o } } label: {
                         Text(o).font(.title.bold()).frame(maxWidth: .infinity, minHeight: 54)
-                            .background(op == o ? Theme.ink : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
                             .foregroundStyle(op == o ? .white : .primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.key(op == o ? Color.indigo : Color(.secondarySystemBackground)))
                 }
             }
             if let message { Text(message).font(.callout).foregroundStyle(.red) }
@@ -73,7 +76,7 @@ private struct TargetPlay: View {
                     tiles = puzzle.numbers.map { Tile(value: $0) }; history = []; first = nil; op = nil
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.pill)
             Spacer(minLength: 0)
         }
         .padding(.top, 8)

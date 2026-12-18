@@ -18,26 +18,51 @@ struct GamePlayView: View {
     @State private var showHelp = false
 
     var body: some View {
+        let place = Place(destination: progress.position.current)
         NavigationStack {
             game.makeView(request)
                 .id(request.id)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 6)
+                .background { DestinationBackdrop(destination: place.destination.index) }
+                .environment(\.place, place)
+                .tint(place.theme.accent)
+                .toolbarBackground(.hidden, for: .navigationBar)
                 .environment(\.gameActions, GameActions(solved: handleSolved, useHint: handleHint))
                 .disabled(finishSeconds != nil)
-                .navigationTitle(request.title)
+                .navigationTitle("")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Close", systemImage: "xmark") { dismiss() }
+                        Button { dismiss() } label: {
+                            Image(systemName: "xmark").font(.headline)
+                                .frame(width: 34, height: 34)
+                                .background(.regularMaterial, in: Circle())
+                        }
+                        .accessibilityLabel("Close")
+                    }
+                    ToolbarItem(placement: .principal) {
+                        VStack(spacing: 0) {
+                            Text("\(game.title)").font(.headline)
+                            Text("\(place.destination.flag) \(request.title)").font(.caption2).foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 4)
+                        .background(.regularMaterial, in: Capsule())
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        HStack {
+                        HStack(spacing: 8) {
                             TimelineView(.periodic(from: startDate, by: 1)) { ctx in
-                                Text((finishSeconds ?? Int(ctx.date.timeIntervalSince(startDate))).clockString)
-                                    .monospacedDigit()
-                                    .foregroundStyle(.secondary)
+                                Label((finishSeconds ?? Int(ctx.date.timeIntervalSince(startDate))).clockString, systemImage: "timer")
+                                    .font(.footnote.weight(.semibold).monospacedDigit())
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                    .background(.regularMaterial, in: Capsule())
                             }
-                            Button("How to play", systemImage: "questionmark.circle") { showHelp = true }
+                            Button { showHelp = true } label: {
+                                Image(systemName: "questionmark").font(.headline)
+                                    .frame(width: 34, height: 34)
+                                    .background(.regularMaterial, in: Circle())
+                            }
+                            .accessibilityLabel("How to play")
                         }
                     }
                 }

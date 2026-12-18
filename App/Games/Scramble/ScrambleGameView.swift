@@ -13,6 +13,7 @@ struct ScrambleGameView: View {
 private struct ScramblePlay: View {
     let round: ScrambleRound
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var index = 0
     @State private var picked: [Int] = []       // indices into the scrambled letters
     @State private var lockedPrefix = 0          // letters revealed by hints
@@ -29,10 +30,11 @@ private struct ScramblePlay: View {
                 Spacer()
                 HintButton { revealNext() }
             }
+            .controlBar()
             Button(showClue ? item.clue : "Show clue (free)") { showClue = true }
                 .font(.callout)
-                .buttonStyle(.bordered)
-                .tint(.blue)
+                .buttonStyle(.pill)
+
             // Answer slots
             HStack(spacing: 6) {
                 ForEach(0..<item.answer.count, id: \.self) { k in
@@ -40,7 +42,8 @@ private struct ScramblePlay: View {
                     Text(ch)
                         .font(.title.bold())
                         .frame(width: 38, height: 46)
-                        .background(RoundedRectangle(cornerRadius: 8).strokeBorder(k < lockedPrefix ? Color.blue : Color.secondary, lineWidth: 2))
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(k < lockedPrefix ? place.theme.accent : Color.primary.opacity(0.25), lineWidth: 2))
                 }
             }
             .keyframeAnimator(initialValue: CGFloat(0), trigger: shake) { content, x in
@@ -61,10 +64,9 @@ private struct ScramblePlay: View {
                         Text(item.letters[k])
                             .font(.title2.bold())
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(used ? Color.gray.opacity(0.2) : Color.blue.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(used ? Color.secondary : Color.white)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.key(used ? Color.gray.opacity(0.25) : place.theme.accent))
                     .disabled(used)
                 }
             }
@@ -74,7 +76,7 @@ private struct ScramblePlay: View {
                 }
                 Button("Clear", systemImage: "xmark") { picked = Array(picked.prefix(lockedPrefix)) }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.pill)
             Spacer(minLength: 0)
         }
         .padding(.top, 8)

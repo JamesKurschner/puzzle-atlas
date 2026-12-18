@@ -91,7 +91,14 @@ final class ProgressStore {
     // MARK: Journey
 
     var stampTotal: Int { saved.stamps.reduce(0) { $0 + $1.value } }
-    var position: Atlas.Position { Atlas.position(stamps: stampTotal) }
+    var position: Atlas.Position {
+        // CI screenshots can preview any destination with `-forceDestination <index>`.
+        if defaults.object(forKey: "forceDestination") != nil {
+            let forced = defaults.integer(forKey: "forceDestination")
+            if Atlas.thresholds.indices.contains(forced) { return Atlas.position(stamps: Atlas.thresholds[forced]) }
+        }
+        return Atlas.position(stamps: stampTotal)
+    }
 
     func stamps(at destination: Int) -> [Stamp] {
         saved.stamps.filter { $0.destination == destination }

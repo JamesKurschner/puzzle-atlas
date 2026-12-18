@@ -14,6 +14,7 @@ struct SudokuGameView: View {
 private struct SudokuBoard: View {
     let puzzle: Sudoku
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var values: [Int]
     @State private var notes: [Set<Int>] = Array(repeating: [], count: 81)
     @State private var selected: Int?
@@ -32,6 +33,7 @@ private struct SudokuBoard: View {
                 Spacer()
                 HintButton { revealHint() }
             }
+            .controlBar()
             grid
             controls
             numberPad
@@ -72,18 +74,19 @@ private struct SudokuBoard: View {
         let sel = selected.map { values[$0] } ?? 0
         let highlight: Color = {
             guard let s = selected else { return .clear }
-            if s == i { return .orange.opacity(0.45) }
-            if v != 0 && v == sel { return .orange.opacity(0.25) }
-            if Sudoku.peers(of: s).contains(i) { return .orange.opacity(0.1) }
+            if s == i { return place.theme.accent.opacity(0.45) }
+            if v != 0 && v == sel { return place.theme.accent.opacity(0.25) }
+            if Sudoku.peers(of: s).contains(i) { return place.theme.accent.opacity(0.1) }
             return .clear
         }()
         return ZStack {
+            Rectangle().fill(Color(.systemBackground))
             Rectangle().fill(highlight)
             Rectangle().strokeBorder(Color.primary.opacity(0.2), lineWidth: 0.5)
             if v != 0 {
                 Text("\(v)")
                     .font(.system(size: size * 0.6, weight: given ? .bold : .regular, design: .rounded))
-                    .foregroundStyle(given ? Color.primary : (wrong ? Color.red : Color.orange))
+                    .foregroundStyle(given ? Color.primary : (wrong ? Color.red : place.theme.accent))
             } else if !notes[i].isEmpty {
                 VStack(spacing: 0) {
                     ForEach(0..<3, id: \.self) { nr in
@@ -111,7 +114,7 @@ private struct SudokuBoard: View {
             Toggle(isOn: $notesMode) { Label("Notes", systemImage: "pencil") }
                 .toggleStyle(.button)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.pill)
     }
 
     private var numberPad: some View {
@@ -123,10 +126,10 @@ private struct SudokuBoard: View {
                         Text("\(n)").font(.title2.weight(.semibold))
                         Text("\(max(0, remaining))").font(.caption2).foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .foregroundStyle(.primary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.key)
                 .opacity(remaining <= 0 ? 0.3 : 1)
             }
         }

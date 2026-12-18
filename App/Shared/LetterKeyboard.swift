@@ -8,7 +8,7 @@ struct LetterKeyboard: View {
     private let rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 7) {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: 5) {
                     ForEach(Array(row), id: \.self) { ch in
@@ -21,6 +21,8 @@ struct LetterKeyboard: View {
                 }
             }
         }
+        .padding(8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .sensoryFeedback(.selection, trigger: tapCount)
     }
 
@@ -34,11 +36,10 @@ struct LetterKeyboard: View {
             Group {
                 if let title { Text(title) } else if let systemImage { Image(systemName: systemImage) }
             }
-            .font(.system(size: 19, weight: .medium))
-            .frame(maxWidth: .infinity, minHeight: 42)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 6))
+            .font(.system(size: 19, weight: .semibold, design: .rounded))
+            .frame(maxWidth: .infinity, minHeight: 44)
             .foregroundStyle(.primary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.key)
     }
 }

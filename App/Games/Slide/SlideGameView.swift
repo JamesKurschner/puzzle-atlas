@@ -13,6 +13,7 @@ struct SlideGameView: View {
 private struct SlidePlay: View {
     let start: SlidePuzzle
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var puzzle: SlidePuzzle
     @State private var moves = 0
     @State private var hinted: Int?
@@ -30,9 +31,10 @@ private struct SlidePlay: View {
                 Button("Restart", systemImage: "arrow.counterclockwise") {
                     puzzle = start; moves = 0; hinted = nil
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.pill)
                 HintButton { hint() }
             }
+            .controlBar()
             SquareBoard(rows: puzzle.size, cols: puzzle.size) { size in
                 ZStack {
                     ForEach(1..<(puzzle.size * puzzle.size), id: \.self) { value in
@@ -41,8 +43,9 @@ private struct SlidePlay: View {
                         Text("\(value)")
                             .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
                             .frame(width: size - 6, height: size - 6)
-                            .background((home ? Color.purple : Color.purple.opacity(0.55)).gradient,
-                                        in: RoundedRectangle(cornerRadius: size * 0.15))
+                            .background((home ? place.theme.accent : place.theme.accent.opacity(0.6)).gradient,
+                                        in: RoundedRectangle(cornerRadius: size * 0.18, style: .continuous))
+                            .shadow(color: .black.opacity(0.2), radius: 2, y: 2)
                             .overlay {
                                 if hinted == i {
                                     RoundedRectangle(cornerRadius: size * 0.15).strokeBorder(.yellow, lineWidth: 3)
@@ -56,8 +59,6 @@ private struct SlidePlay: View {
                 .frame(width: size * CGFloat(puzzle.size), height: size * CGFloat(puzzle.size))
                 .animation(.spring(duration: 0.18), value: puzzle.tiles)
             }
-            .padding(6)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
             Spacer(minLength: 0)
         }
         .padding(.top, 8)

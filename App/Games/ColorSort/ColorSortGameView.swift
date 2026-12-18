@@ -39,7 +39,8 @@ private struct ColorSortPlay: View {
                 Spacer()
                 HintButton { findHint() }
             }
-            .buttonStyle(.bordered)
+            .controlBar()
+            .buttonStyle(.pill)
             if stuck {
                 Text("No way forward from here. Try Undo or Restart.").font(.callout).foregroundStyle(.red)
             }
@@ -53,7 +54,8 @@ private struct ColorSortPlay: View {
                     }
                 }
             }
-            .frame(maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .boardCard(padding: 16)
         }
         .padding(.top, 8)
         .sensoryFeedback(.impact(weight: .light), trigger: history.count)
@@ -74,7 +76,11 @@ private struct ColorSortPlay: View {
         .padding(6)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 24, bottomTrailingRadius: 24, topTrailingRadius: 6)
-                .strokeBorder(isHint ? Color.yellow : Color.secondary.opacity(0.6), lineWidth: isHint ? 3 : 2)
+                .fill(.white.opacity(isSelected ? 0.35 : 0.18))
+        )
+        .overlay(
+            UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 24, bottomTrailingRadius: 24, topTrailingRadius: 6)
+                .strokeBorder(isHint ? Color.yellow : Color.primary.opacity(0.35), lineWidth: isHint ? 3 : 2)
         )
         .animation(.spring(duration: 0.2), value: selected)
         .contentShape(Rectangle())

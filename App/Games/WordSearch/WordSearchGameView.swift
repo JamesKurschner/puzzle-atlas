@@ -14,6 +14,7 @@ struct WordSearchGameView: View {
 private struct WordSearchBoard: View {
     let puzzle: WordSearch
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var found: Set<String> = []
     @State private var dragStart: GridPoint?
     @State private var dragCells: [GridPoint] = []
@@ -29,6 +30,7 @@ private struct WordSearchBoard: View {
                 Text("\(found.count)/\(puzzle.words.count)").monospacedDigit().foregroundStyle(.secondary)
                 HintButton { revealHint() }
             }
+            .controlBar()
             board
             wordList
             Spacer(minLength: 0)
@@ -56,16 +58,28 @@ private struct WordSearchBoard: View {
                             Text(puzzle.grid[r][c])
                                 .font(.system(size: size * 0.55, weight: .semibold, design: .rounded))
                                 .frame(width: size, height: size)
+                                .foregroundStyle(dragging.contains(p) ? Color.white : (colors[p] != nil ? Color.primary : Color.primary.opacity(0.85)))
                                 .background {
-                                    if dragging.contains(p) {
-                                        Circle().fill(Color.yellow.opacity(0.7))
-                                    } else if let color = colors[p] {
-                                        Circle().fill(color.opacity(0.45))
-                                    } else if hinted == p {
-                                        Circle().strokeBorder(Color.red, lineWidth: 2)
+                                    if hinted == p {
+                                        Circle().strokeBorder(Color.red, lineWidth: 2.5)
                                     }
                                 }
                         }
+                    }
+                }
+            }
+            .background {
+                // Found words and the current drag are drawn as rounded highlighter strokes.
+                ZStack {
+                    ForEach(Array(puzzle.words.enumerated()), id: \.offset) { i, w in
+                        if found.contains(w.word) {
+                            stroke(w.cells, size: size).stroke(palette[i % palette.count].opacity(0.45),
+                                                               style: StrokeStyle(lineWidth: size * 0.78, lineCap: .round))
+                        }
+                    }
+                    if dragCells.count > 0 {
+                        stroke(dragCells, size: size).stroke(place.theme.accent.opacity(0.8),
+                                                             style: StrokeStyle(lineWidth: size * 0.82, lineCap: .round))
                     }
                 }
             }
@@ -81,7 +95,14 @@ private struct WordSearchBoard: View {
                     .onEnded { _ in finishDrag() }
             )
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func stroke(_ cells: [GridPoint], size: CGFloat) -> Path {
+        Path { p in
+            guard let a = cells.first, let b = cells.last else { return }
+            p.move(to: CGPoint(x: (CGFloat(a.col) + 0.5) * size, y: (CGFloat(a.row) + 0.5) * size))
+            p.addLine(to: CGPoint(x: (CGFloat(b.col) + 0.5) * size, y: (CGFloat(b.row) + 0.5) * size))
+        }
     }
 
     private func cell(at point: CGPoint, size: CGFloat) -> GridPoint {
@@ -105,14 +126,16 @@ private struct WordSearchBoard: View {
     }
 
     private var wordList: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
             ForEach(puzzle.words) { w in
                 Text(w.word)
-                    .font(.callout.weight(.medium))
+                    .font(.callout.weight(.semibold))
                     .strikethrough(found.contains(w.word))
                     .foregroundStyle(found.contains(w.word) ? .secondary : .primary)
             }
         }
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .sensoryFeedback(.success, trigger: found.count)
     }
 }

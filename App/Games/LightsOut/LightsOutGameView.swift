@@ -30,10 +30,11 @@ private struct LightsOutBoard: View {
                 Text("Moves: \(moves)").monospacedDigit().foregroundStyle(.secondary)
                 Spacer()
                 Button("Restart", systemImage: "arrow.counterclockwise") { restart() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.pill)
                 HintButton { hinted = remaining.sorted { ($0.row, $0.col) < ($1.row, $1.col) }.first }
             }
-            SquareBoard(rows: board.size, cols: board.size) { size in
+            .controlBar()
+            SquareBoard(rows: board.size, cols: board.size, card: false) { size in
                 VStack(spacing: 0) {
                     ForEach(0..<board.size, id: \.self) { r in
                         HStack(spacing: 0) {
@@ -59,7 +60,8 @@ private struct LightsOutBoard: View {
                 .animation(.easeOut(duration: 0.15), value: board.lights)
             }
             .padding()
-            .background(Color.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 24))
+            .background(Color.black.opacity(0.82), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .shadow(color: .black.opacity(0.3), radius: 16, y: 8)
             Spacer(minLength: 0)
         }
         .padding(.top, 8)

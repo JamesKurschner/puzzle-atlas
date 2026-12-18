@@ -54,10 +54,11 @@ private struct StarsPlay: View {
                 Text("\(stars.count) of \(n) stars").monospacedDigit().foregroundStyle(.secondary)
                 Spacer()
                 Button("Clear", systemImage: "trash") { marks = Array(repeating: .empty, count: n * n) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.pill)
                 HintButton { hint() }
             }
-            Text("Tap once to mark ·, twice for a star").font(.caption).foregroundStyle(.secondary)
+            .controlBar()
+            Text("Tap once to mark ·, twice for a star").captionChip()
             let bad = conflicts
             SquareBoard(rows: n, cols: n) { size in
                 ZStack {

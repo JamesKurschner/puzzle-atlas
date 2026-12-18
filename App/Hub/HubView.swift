@@ -5,6 +5,7 @@ struct HubView: View {
     @Environment(ProgressStore.self) private var progress
     @State private var playing: ActiveGame?
     @State private var showSettings = false
+    @State private var path: [String] = []
 
     struct ActiveGame: Identifiable {
         let game: GameInfo
@@ -13,7 +14,7 @@ struct HubView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     NavigationLink(value: "passport") { JourneyCard() }
@@ -44,7 +45,7 @@ struct HubView: View {
                 }
                 .padding()
             }
-            .background(Theme.paper)
+            .background { DestinationBackdrop(destination: progress.position.current.index) }
             .navigationTitle("Puzzle Atlas")
             .toolbar {
                 Button("Settings", systemImage: "gearshape") { showSettings = true }
@@ -64,6 +65,7 @@ struct HubView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .task {
                 // Used by CI to screenshot each game: launch with `-screenshotGame <id>`.
+                if UserDefaults.standard.bool(forKey: "screenshotPassport") { path = ["passport"] }
                 if let id = UserDefaults.standard.string(forKey: "screenshotGame"), let game = GameCatalog.game(id) {
                     playing = ActiveGame(game: game, request: PuzzleRequest(gameID: id, difficulty: .medium, mode: .level(1)))
                 }

@@ -36,11 +36,12 @@ private struct MinesPlay: View {
                 Spacer()
                 HintButton { hint() }
             }
+            .controlBar()
             if exploded != nil {
                 HStack {
                     Text("Boom! You hit a mine.").bold()
                     Spacer()
-                    Button("Try again") { reset() }.buttonStyle(.borderedProminent).tint(.red)
+                    Button("Try again") { reset() }.buttonStyle(.pillProminent).tint(.red)
                 }
             }
             SquareBoard(rows: board.rows, cols: board.cols) { size in
@@ -64,8 +65,10 @@ private struct MinesPlay: View {
         let open = revealed.contains(p)
         let n = board.count(p)
         return ZStack {
-            RoundedRectangle(cornerRadius: size * 0.12)
-                .fill(open ? Color(.secondarySystemBackground) : Color.green.opacity(0.55))
+            RoundedRectangle(cornerRadius: size * 0.14, style: .continuous)
+                .fill(open ? AnyShapeStyle(Color(.systemBackground).opacity(0.9))
+                           : AnyShapeStyle(((p.row + p.col) % 2 == 0 ? Color(hex: 0x7BC67E) : Color(hex: 0x6AB86E)).gradient))
+                .shadow(color: .black.opacity(open ? 0 : 0.15), radius: 1, y: 1)
                 .padding(1)
             if open && board.isMine(p) {
                 Image(systemName: "burst.fill").foregroundStyle(p == exploded ? .red : .primary)

@@ -26,11 +26,12 @@ private struct BinaryPlay: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                Toggle("Show mistakes", isOn: $showErrors).toggleStyle(.button).buttonStyle(.bordered)
+                Toggle("Show mistakes", isOn: $showErrors).toggleStyle(.button).buttonStyle(.pill)
                 Spacer()
                 HintButton { hint() }
             }
-            Text("Tap to cycle: sun, moon, empty").font(.caption).foregroundStyle(.secondary)
+            .controlBar()
+            Text("Tap to cycle: sun, moon, empty").captionChip()
             SquareBoard(rows: n, cols: n) { size in
                 VStack(spacing: 0) {
                     ForEach(0..<n, id: \.self) { r in

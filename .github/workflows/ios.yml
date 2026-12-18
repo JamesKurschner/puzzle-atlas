@@ -53,13 +53,15 @@ jobs:
           APP=$(find build/Build/Products -name "PuzzleAtlas.app" -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
           mkdir -p shots
-          xcrun simctl launch "$UDID" com.puzzleatlas.app -screenshotMode YES; sleep 6
-          xcrun simctl io "$UDID" screenshot shots/00-hub.png
-          xcrun simctl terminate "$UDID" com.puzzleatlas.app
+          shot() { xcrun simctl launch "$UDID" com.puzzleatlas.app -screenshotMode YES "${@:2}"; sleep 6; xcrun simctl io "$UDID" screenshot "shots/$1.png"; xcrun simctl terminate "$UDID" com.puzzleatlas.app; }
+          shot 00-hub-lisbon
+          shot 01-hub-reykjavik -forceDestination 3
+          shot 02-hub-newyork -forceDestination 18
+          shot 03-passport -forceDestination 24 -screenshotPassport YES
+          i=0
           for g in crossword wordsearch scramble cipher sudoku slide target trail nonogram mines binary stars lights colorsort pairs maze; do
-            xcrun simctl launch "$UDID" com.puzzleatlas.app -screenshotMode YES -screenshotGame $g; sleep 6
-            xcrun simctl io "$UDID" screenshot shots/$g.png
-            xcrun simctl terminate "$UDID" com.puzzleatlas.app
+            shot "$g" -screenshotGame $g -forceDestination $(( (i * 3) % 25 ))
+            i=$((i+1))
           done
           ls shots
       - uses: actions/upload-artifact@v4

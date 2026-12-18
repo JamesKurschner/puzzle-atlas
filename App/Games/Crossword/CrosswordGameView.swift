@@ -26,6 +26,7 @@ struct CrosswordGameView: View {
 private struct CrosswordBoard: View {
     @Bindable var model: CrosswordModel
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var showClues = false
 
     var body: some View {
@@ -34,12 +35,13 @@ private struct CrosswordBoard: View {
             clueBar
             HStack {
                 Button("Clues", systemImage: "list.bullet") { showClues = true }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.pill)
                 Button("Check", systemImage: "checkmark") { model.checkAll() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.pill)
                 Spacer()
                 HintButton { model.revealLetter(); checkSolved() }
             }
+            .controlBar()
             LetterKeyboard(
                 onLetter: { model.type($0); checkSolved() },
                 onDelete: { model.deleteBackward() })
@@ -72,6 +74,7 @@ private struct CrosswordBoard: View {
                                 inWord: wordCells.contains(p),
                                 isWrong: model.wrong.contains(p),
                                 isRevealed: model.revealed.contains(p),
+                                accent: place.theme.accent,
                                 size: size)
                             .onTapGesture { model.tap(p) }
                         }
@@ -88,7 +91,7 @@ private struct CrosswordBoard: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let clue = model.currentClue {
                     Text("\(clue.number) \(clue.axis == .across ? "Across" : "Down")")
-                        .font(.caption.bold()).foregroundStyle(.indigo)
+                        .font(.caption.bold()).foregroundStyle(place.theme.accent)
                     Text(clue.clue + " (\(clue.length))")
                         .font(.callout)
                         .lineLimit(2)
@@ -101,7 +104,10 @@ private struct CrosswordBoard: View {
             Button { model.moveClue(by: 1) } label: { Image(systemName: "chevron.right") }
         }
         .padding(10)
-        .background(Color.indigo.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 2).fill(place.theme.accent).frame(width: 4).padding(.vertical, 10)
+        }
     }
 }
 
@@ -113,6 +119,7 @@ private struct CrosswordCell: View {
     let inWord: Bool
     let isWrong: Bool
     let isRevealed: Bool
+    let accent: Color
     let size: CGFloat
 
     var body: some View {
@@ -130,7 +137,7 @@ private struct CrosswordCell: View {
                 if let letter {
                     Text(String(letter))
                         .font(.system(size: size * 0.58, weight: .semibold, design: .rounded))
-                        .foregroundStyle(isWrong ? .red : (isRevealed ? .indigo : .primary))
+                        .foregroundStyle(isWrong ? .red : (isRevealed ? accent : .primary))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .offset(y: size * 0.05)
                 }
@@ -148,9 +155,9 @@ private struct CrosswordCell: View {
     }
 
     private var background: Color {
-        guard isOpen else { return Color(.systemGroupedBackground) }
-        if isSelected { return .yellow.opacity(0.75) }
-        if inWord { return .indigo.opacity(0.18) }
+        guard isOpen else { return Color.black.opacity(0.78) }
+        if isSelected { return accent.opacity(0.55) }
+        if inWord { return accent.opacity(0.2) }
         return Color(.systemBackground)
     }
 }

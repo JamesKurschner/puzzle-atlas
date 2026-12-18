@@ -13,6 +13,7 @@ struct PairsGameView: View {
 private struct PairsPlay: View {
     let deck: PairsDeck
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var matched: Set<Int> = []
     @State private var faceUp: [Int] = []
     @State private var peek = false
@@ -35,6 +36,7 @@ private struct PairsPlay: View {
                 Spacer()
                 HintButton { showPeek() }
             }
+            .controlBar()
             SquareBoard(rows: deck.rows, cols: deck.cols) { size in
                 VStack(spacing: 0) {
                     ForEach(0..<deck.rows, id: \.self) { r in
@@ -56,12 +58,16 @@ private struct PairsPlay: View {
         let shown = peek || matched.contains(i) || faceUp.contains(i)
         let (name, color) = Self.symbols[deck.cards[i]]
         return ZStack {
-            RoundedRectangle(cornerRadius: size * 0.16)
-                .fill(shown ? Color(.secondarySystemBackground) : Color.mint)
+            RoundedRectangle(cornerRadius: size * 0.16, style: .continuous)
+                .fill(shown ? AnyShapeStyle(Color(.systemBackground)) : AnyShapeStyle(place.theme.accent.gradient))
+                .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
             if shown {
-                Image(systemName: name).font(.system(size: size * 0.45)).foregroundStyle(color)
+                Image(systemName: name).font(.system(size: size * 0.45)).foregroundStyle(color.gradient)
             } else {
-                Image(systemName: "questionmark").font(.system(size: size * 0.3, weight: .bold)).foregroundStyle(.white.opacity(0.8))
+                RoundedRectangle(cornerRadius: size * 0.1, style: .continuous)
+                    .strokeBorder(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    .padding(size * 0.08)
+                Text(place.destination.flag).font(.system(size: size * 0.38))
             }
         }
         .opacity(matched.contains(i) ? 0.45 : 1)

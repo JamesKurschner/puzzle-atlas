@@ -39,6 +39,11 @@ private struct PassportPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if unlocked {
+                DestinationBackdrop(destination: destination.index, sceneryScale: 1.6)
+                    .frame(height: 90)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
             HStack {
                 Text(unlocked ? destination.flag : "🔒").font(.largeTitle)
                 VStack(alignment: .leading) {
@@ -78,7 +83,12 @@ struct PostcardView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text(destination.flag).font(.system(size: 72))
+            DestinationBackdrop(destination: destination.index, sceneryScale: 1.4)
+                .frame(height: 170)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(alignment: .bottomLeading) {
+                    Text(destination.flag).font(.system(size: 56)).padding(10)
+                }
             Text("Greetings from \(destination.city)!").font(.title2.bold())
             Text(destination.country).foregroundStyle(.secondary)
             Text(destination.fact)

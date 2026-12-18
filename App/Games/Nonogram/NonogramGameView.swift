@@ -16,6 +16,7 @@ private struct NonogramBoard: View {
 
     let puzzle: Nonogram
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var marks: [[Mark]]
     @State private var crossMode = false
     @State private var paint: Mark?          // what the current drag is painting
@@ -42,6 +43,7 @@ private struct NonogramBoard: View {
                 Spacer()
                 HintButton { revealHint() }
             }
+            .controlBar()
             board
             Spacer(minLength: 0)
         }
@@ -65,7 +67,7 @@ private struct NonogramBoard: View {
                             }
                         }
                         .frame(width: size, height: size * CGFloat(maxColClues), alignment: .bottom)
-                        .background(c % 2 == 0 ? Color.pink.opacity(0.06) : .clear)
+                        .background(c % 2 == 0 ? place.theme.accent.opacity(0.08) : .clear)
                     }
                 }
                 HStack(spacing: 0) {
@@ -80,7 +82,7 @@ private struct NonogramBoard: View {
                                 }
                             }
                             .frame(width: size * CGFloat(maxRowClues), height: size, alignment: .trailing)
-                            .background(r % 2 == 0 ? Color.pink.opacity(0.06) : .clear)
+                            .background(r % 2 == 0 ? place.theme.accent.opacity(0.08) : .clear)
                         }
                     }
                     cells(size: size)
@@ -95,7 +97,7 @@ private struct NonogramBoard: View {
                 HStack(spacing: 0) {
                     ForEach(0..<n, id: \.self) { c in
                         ZStack {
-                            Rectangle().fill(marks[r][c] == .filled ? Color.pink : Color(.systemBackground))
+                            Rectangle().fill(marks[r][c] == .filled ? place.theme.accent : Color(.systemBackground))
                             Rectangle().strokeBorder(Color.primary.opacity(0.25), lineWidth: 0.5)
                             if marks[r][c] == .crossed {
                                 Image(systemName: "xmark").font(.system(size: size * 0.45)).foregroundStyle(.secondary)

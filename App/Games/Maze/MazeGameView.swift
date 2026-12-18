@@ -30,6 +30,7 @@ private struct MazePlay: View {
                 Spacer()
                 HintButton { hintPath = Array(maze.solution(from: position).prefix(12)) }
             }
+            .controlBar()
             SquareBoard(rows: maze.rows, cols: maze.cols) { size in
                 ZStack(alignment: .topLeading) {
                     // Goal
@@ -70,7 +71,7 @@ private struct MazePlay: View {
         Button { move(d) } label: {
             Image(systemName: symbol).font(.title2.bold()).frame(width: 56, height: 40)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.pill)
     }
 
     private func move(_ d: Maze.Direction) {

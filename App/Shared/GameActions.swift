@@ -45,7 +45,7 @@ struct HintButton: View {
                 }
             }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.pill)
     }
 }
 
@@ -53,9 +53,18 @@ struct HintButton: View {
 struct SquareBoard<Content: View>: View {
     let rows: Int
     let cols: Int
+    var card = true
     @ViewBuilder let content: (CGFloat) -> Content
 
     var body: some View {
+        if card {
+            board.boardCard(padding: 8)
+        } else {
+            board
+        }
+    }
+
+    private var board: some View {
         GeometryReader { geo in
             let cell = floor(min(geo.size.width / CGFloat(cols), geo.size.height / CGFloat(rows)))
             content(cell)

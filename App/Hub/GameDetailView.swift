@@ -51,7 +51,7 @@ struct GameDetailView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.paper)
+        .background { DestinationBackdrop(destination: progress.position.current.index) }
         .navigationTitle(game.title)
         .tint(game.tint)
     }

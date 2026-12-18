@@ -13,6 +13,7 @@ struct TrailGameView: View {
 private struct TrailPlay: View {
     let puzzle: TrailPuzzle
     @Environment(\.gameActions) private var actions
+    @Environment(\.place) private var place
     @State private var values: [Int]
 
     init(puzzle: TrailPuzzle) {
@@ -41,11 +42,12 @@ private struct TrailPlay: View {
             HStack {
                 Text("Next: \(min(end + 1, puzzle.count))").font(.headline.monospacedDigit())
                 Spacer()
-                Button("Clear", systemImage: "trash") { values = puzzle.givens }.buttonStyle(.bordered)
+                Button("Clear", systemImage: "trash") { values = puzzle.givens }.buttonStyle(.pill)
                 HintButton { hint() }
             }
+            .controlBar()
             Text("Tap a square next to \(end) to place \(min(end + 1, puzzle.count)). Tap your own number to erase back to it.")
-                .font(.caption).foregroundStyle(.secondary)
+                .captionChip()
             SquareBoard(rows: puzzle.rows, cols: puzzle.cols) { size in
                 VStack(spacing: 0) {
                     ForEach(0..<puzzle.rows, id: \.self) { r in
@@ -58,8 +60,8 @@ private struct TrailPlay: View {
                                 let canPlace = v == 0 && endCell.map { adjacent($0, i) } == true
                                 ZStack {
                                     RoundedRectangle(cornerRadius: size * 0.15)
-                                        .fill(i == endCell ? Color.orange.opacity(0.55)
-                                              : inChain ? Color.orange.opacity(0.2)
+                                        .fill(i == endCell ? place.theme.accent.opacity(0.55)
+                                              : inChain ? place.theme.accent.opacity(0.2)
                                               : canPlace ? Color.yellow.opacity(0.2) : Theme.card)
                                     if v > 0 {
                                         Text("\(v)")

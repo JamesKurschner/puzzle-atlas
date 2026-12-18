@@ -1,0 +1,152 @@
+import SwiftUI
+import PuzzleKit
+
+/// Hosts any game: timer, hints, completion card, next level, and ad breaks.
+struct GamePlayView: View {
+    let game: GameInfo
+    @State var request: PuzzleRequest
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(ProgressStore.self) private var progress
+    @Environment(AdsManager.self) private var ads
+
+    @State private var startDate = Date()
+    @State private var finishSeconds: Int?
+    @State private var newBest = false
+    @State private var pendingHint: (() -> Void)?
+    @State private var showHintOffer = false
+    @State private var showHelp = false
+
+    var body: some View {
+        NavigationStack {
+            game.makeView(request)
+                .id(request.id)
+                .padding(.horizontal, 8)
+                .environment(\.gameActions, GameActions(solved: handleSolved, useHint: handleHint))
+                .disabled(finishSeconds != nil)
+                .navigationTitle(request.title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        HStack {
+                            TimelineView(.periodic(from: startDate, by: 1)) { ctx in
+                                Text((finishSeconds ?? Int(ctx.date.timeIntervalSince(startDate))).clockString)
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                            Button("How to play", systemImage: "questionmark.circle") { showHelp = true }
+                        }
+                    }
+                }
+                .overlay {
+                    if let seconds = finishSeconds {
+                        CompletionCard(
+                            game: game, request: request, seconds: seconds, newBest: newBest,
+                            onNext: goNext, onDone: finishAndClose)
+                        .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(duration: 0.4), value: finishSeconds)
+                .alert("Out of hints", isPresented: $showHintOffer) {
+                    Button("Watch ad for \(AdConfig.hintsPerRewardedAd) hints") {
+                        Task { await watchAdForHints() }
+                    }
+                    Button("Not now", role: .cancel) { pendingHint = nil }
+                } message: {
+                    Text("Watch a short video to get \(AdConfig.hintsPerRewardedAd) more hints.")
+                }
+                .sheet(isPresented: $showHelp) {
+                    NavigationStack {
+                        ScrollView {
+                            Text(game.howToPlay).padding()
+                        }
+                        .navigationTitle("How to play \(game.title)")
+                        .toolbar { Button("Done") { showHelp = false } }
+                    }
+                    .presentationDetents([.medium])
+                }
+        }
+    }
+
+    private func handleSolved() {
+        guard finishSeconds == nil else { return }
+        let seconds = max(1, Int(Date().timeIntervalSince(startDate)))
+        newBest = progress.recordWin(request, seconds: seconds)
+        finishSeconds = seconds
+    }
+
+    private func handleHint(_ action: @escaping () -> Void) {
+        if progress.spendHint() {
+            action()
+        } else {
+            pendingHint = action
+            showHintOffer = true
+        }
+    }
+
+    private func watchAdForHints() async {
+        if await ads.showRewarded() {
+            progress.addHints(AdConfig.hintsPerRewardedAd)
+            if let hint = pendingHint, progress.spendHint() { hint() }
+        }
+        pendingHint = nil
+    }
+
+    private func goNext() {
+        Task {
+            await ads.puzzleFinished()
+            let next: Int
+            switch request.mode {
+            case .level(let n): next = n + 1
+            case .daily: next = progress.nextLevel(game.id, request.difficulty)
+            }
+            request = PuzzleRequest(gameID: game.id, difficulty: request.difficulty, mode: .level(next))
+            finishSeconds = nil
+            newBest = false
+            startDate = Date()
+        }
+    }
+
+    private func finishAndClose() {
+        Task {
+            await ads.puzzleFinished()
+            dismiss()
+        }
+    }
+}
+
+private struct CompletionCard: View {
+    let game: GameInfo
+    let request: PuzzleRequest
+    let seconds: Int
+    let newBest: Bool
+    let onNext: () -> Void
+    let onDone: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(game.tint)
+                .symbolEffect(.bounce, value: seconds)
+            Text("Solved!").font(.largeTitle.bold())
+            Text("Time \(seconds.clockString)" + (newBest ? "  ·  New best!" : ""))
+                .foregroundStyle(.secondary)
+            Button(action: onNext) {
+                Text(request.isDaily ? "Play more levels" : "Next level")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(game.tint)
+            Button("Done", action: onDone)
+        }
+        .padding(28)
+        .frame(maxWidth: 340)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28))
+        .shadow(radius: 20)
+        .padding()
+    }
+}

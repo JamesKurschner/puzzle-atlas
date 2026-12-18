@@ -1,0 +1,136 @@
+import SwiftUI
+import PuzzleKit
+
+struct HubView: View {
+    @Environment(ProgressStore.self) private var progress
+    @State private var playing: ActiveGame?
+    @State private var showSettings = false
+
+    struct ActiveGame: Identifiable {
+        let game: GameInfo
+        let request: PuzzleRequest
+        var id: String { request.id }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    StatsHeader()
+                    DailyRow { game in
+                        playing = ActiveGame(game: game, request: PuzzleRequest(
+                            gameID: game.id, difficulty: .medium, mode: .daily(.today)))
+                    }
+                    ForEach(GameCategory.allCases) { category in
+                        let games = GameCatalog.all.filter { $0.category == category }
+                        if !games.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(category.rawValue).font(.title3.bold())
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+                                    ForEach(games) { game in
+                                        NavigationLink(value: game.id) { GameCard(game: game) }
+                                            .buttonStyle(.plain)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Puzzle Nook")
+            .toolbar {
+                Button("Settings", systemImage: "gearshape") { showSettings = true }
+            }
+            .navigationDestination(for: String.self) { id in
+                if let game = GameCatalog.game(id) {
+                    GameDetailView(game: game) { request in
+                        playing = ActiveGame(game: game, request: request)
+                    }
+                }
+            }
+            .fullScreenCover(item: $playing) { active in
+                GamePlayView(game: active.game, request: active.request)
+            }
+            .sheet(isPresented: $showSettings) { SettingsView() }
+        }
+    }
+}
+
+private struct StatsHeader: View {
+    @Environment(ProgressStore.self) private var progress
+
+    var body: some View {
+        HStack(spacing: 12) {
+            stat("\(progress.streak)", "Day streak", "flame.fill", .orange)
+            stat("\(progress.totalSolved)", "Solved", "checkmark.circle.fill", .green)
+            stat("\(progress.hints)", "Hints", "lightbulb.fill", .yellow)
+        }
+    }
+
+    private func stat(_ value: String, _ label: String, _ symbol: String, _ color: Color) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: symbol).foregroundStyle(color)
+            Text(value).font(.title2.bold()).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct DailyRow: View {
+    @Environment(ProgressStore.self) private var progress
+    let onPlay: (GameInfo) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Today's puzzles").font(.title3.bold())
+                Spacer()
+                Text(Date.now, format: .dateTime.month().day()).foregroundStyle(.secondary)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(GameCatalog.all) { game in
+                        let done = progress.isDailyDone(game.id)
+                        Button { onPlay(game) } label: {
+                            VStack(spacing: 8) {
+                                Image(systemName: done ? "checkmark.circle.fill" : game.symbol)
+                                    .font(.title)
+                                    .foregroundStyle(done ? .green : game.tint)
+                                Text(game.title).font(.footnote.weight(.semibold))
+                            }
+                            .frame(width: 96, height: 96)
+                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct GameCard: View {
+    @Environment(ProgressStore.self) private var progress
+    let game: GameInfo
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Image(systemName: game.symbol)
+                .font(.title)
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(game.tint.gradient, in: RoundedRectangle(cornerRadius: 14))
+            Text(game.title).font(.headline)
+            Text(game.tagline).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            Text("\(progress.solvedCount(game.id)) solved").font(.caption2).foregroundStyle(.tertiary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+    }
+}

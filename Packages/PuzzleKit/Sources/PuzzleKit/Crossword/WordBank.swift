@@ -17,7 +17,7 @@ public enum WordBank {
     public static let all: [WordEntry] = {
         var seen = Set<String>()
         var out: [WordEntry] = []
-        for line in wordBankRaw.split(separator: "\n") {
+        for line in (wordBankRaw + "\n" + wordBankRawExtra).split(separator: "\n") {
             let parts = line.split(separator: "|", omittingEmptySubsequences: false).map {
                 $0.trimmingCharacters(in: .whitespaces)
             }
@@ -30,11 +30,13 @@ public enum WordBank {
         return out
     }()
 
-    /// Themes usable for word search (the "Extra" filler category is excluded).
+    /// Themes usable for word search (the "Extra" and "General" filler categories are excluded).
     public static var themes: [String] {
         var seen = Set<String>()
         return all.map(\.category).filter { $0 != "Extra" && seen.insert($0).inserted }
     }
+
+    static let fillerCategories: Set<String> = ["Extra", "General"]
 
     public static func entries(in category: String) -> [WordEntry] {
         all.filter { $0.category == category }

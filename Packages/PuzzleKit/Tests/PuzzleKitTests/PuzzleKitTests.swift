@@ -3,12 +3,35 @@ import XCTest
 
 final class PuzzleKitTests: XCTestCase {
     func testWordBankIsClean() {
-        XCTAssertGreaterThan(WordBank.all.count, 300)
+        XCTAssertGreaterThanOrEqual(WordBank.all.count, 4900)
         for e in WordBank.all {
             XCTAssertTrue(e.word.allSatisfy { $0 >= "A" && $0 <= "Z" }, e.word)
+            XCTAssertTrue((3...10).contains(e.word.count), e.word)
             XCTAssertFalse(e.clue.isEmpty)
+            // A clue must never give away its own answer.
+            XCTAssertFalse(e.clue.uppercased().split(whereSeparator: { !$0.isLetter }).contains(Substring(e.word)), e.word)
         }
         XCTAssertGreaterThanOrEqual(WordBank.themes.count, 10)
+    }
+
+    func testManyCrosswordsWithFullWordList() {
+        var used = Set<String>()
+        for d in Difficulty.allCases {
+            let target = CrosswordGenerator.Settings.forDifficulty(d).targetWords
+            var total = 0
+            for n in 1...300 {
+                let seed = PuzzleSeed.level(gameID: "crossword", difficulty: d, number: n)
+                let cw = CrosswordGenerator().generate(seed: seed, difficulty: d)
+                XCTAssertGreaterThanOrEqual(cw.clues.count, 3)
+                XCTAssertEqual(Set(cw.clues.map(\.answer)).count, cw.clues.count, "repeated answer")
+                total += cw.clues.count
+                used.formUnion(cw.clues.map(\.answer))
+            }
+            // On average puzzles should come close to the word target.
+            XCTAssertGreaterThan(Double(total) / 300, Double(target) * 0.8, "\(d)")
+        }
+        // 900 puzzles should draw on a big slice of the list.
+        XCTAssertGreaterThan(used.count, 2500)
     }
 
     func testCrosswordIsValidAndDeterministic() {

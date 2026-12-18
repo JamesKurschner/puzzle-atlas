@@ -33,3 +33,34 @@ jobs:
           grep -E "error:|\*\* BUILD" build.log | sort -u | head -200
           tail -20 build.log
           exit $status
+
+  screenshots:
+    runs-on: macos-15
+    needs: app
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - name: Build, launch and screenshot every screen
+        shell: bash {0}
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) for x in d[k] if x['name'].startswith('iPhone 16') or x['name'].startswith('iPhone 17')))")
+          echo "Simulator $UDID"
+          xcrun simctl boot "$UDID"
+          xcodebuild -project PuzzleAtlas.xcodeproj -scheme PuzzleAtlas -destination "id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep error: build.log; exit 1; }
+          APP=$(find build/Build/Products -name "PuzzleAtlas.app" -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          xcrun simctl launch "$UDID" com.puzzleatlas.app -screenshotMode YES; sleep 6
+          xcrun simctl io "$UDID" screenshot shots/00-hub.png
+          xcrun simctl terminate "$UDID" com.puzzleatlas.app
+          for g in crossword wordsearch scramble cipher sudoku slide target nonogram mines binary lights colorsort pairs maze; do
+            xcrun simctl launch "$UDID" com.puzzleatlas.app -screenshotMode YES -screenshotGame $g; sleep 6
+            xcrun simctl io "$UDID" screenshot shots/$g.png
+            xcrun simctl terminate "$UDID" com.puzzleatlas.app
+          done
+          ls shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots

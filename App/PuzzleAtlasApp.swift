@@ -15,7 +15,8 @@ struct PuzzleAtlasApp: App {
                 .task {
                     await store.start()
                     ads.adsRemoved = store.adsRemoved
-                    await ads.start()
+                    // CI screenshots skip consent and tracking prompts.
+                    if !UserDefaults.standard.bool(forKey: "screenshotMode") { await ads.start() }
                 }
                 .onChange(of: store.adsRemoved) { _, removed in
                     ads.adsRemoved = removed

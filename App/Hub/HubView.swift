@@ -62,6 +62,12 @@ struct HubView: View {
                 GamePlayView(game: active.game, request: active.request)
             }
             .sheet(isPresented: $showSettings) { SettingsView() }
+            .task {
+                // Used by CI to screenshot each game: launch with `-screenshotGame <id>`.
+                if let id = UserDefaults.standard.string(forKey: "screenshotGame"), let game = GameCatalog.game(id) {
+                    playing = ActiveGame(game: game, request: PuzzleRequest(gameID: id, difficulty: .medium, mode: .level(1)))
+                }
+            }
         }
     }
 }

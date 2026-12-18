@@ -37,6 +37,8 @@ jobs:
   screenshots:
     runs-on: macos-15
     needs: app
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen
@@ -64,3 +66,12 @@ jobs:
         with:
           name: screenshots
           path: shots
+      - name: Publish screenshots to the ci-screenshots branch
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          cd shots
+          git init -q -b ci-screenshots
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screenshots

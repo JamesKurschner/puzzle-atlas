@@ -15,16 +15,40 @@ struct GameInfo: Identifiable {
 }
 
 enum GameCategory: String, CaseIterable, Identifiable {
-    case words = "Word Games"
-    case numbers = "Number Games"
-    case logic = "Logic Games"
+    case logic = "Logic"
+    case words = "Words"
+    case numbers = "Numbers"
+    case quick = "Quick Play"
     var id: String { rawValue }
 }
 
 enum GameCatalog {
+    /// All games are equals; the hub groups them by category and features a different one each day.
     static let all: [GameInfo] = [
+        // Logic
         GameInfo(
-            id: "crossword", title: "Crossword", tagline: "Fresh clues every day",
+            id: "nonogram", title: "Pixel Logic", tagline: "Reveal the hidden picture",
+            symbol: "square.grid.4x3.fill", tint: .pink, category: .logic,
+            howToPlay: "Numbers show the runs of shaded squares in each row and column, in order. Shade squares to satisfy every number. Use the X mode to mark squares you know are empty.",
+            makeView: { AnyView(NonogramGameView(request: $0)) }),
+        GameInfo(
+            id: "mines", title: "Mine Field", tagline: "Clear the field, dodge the mines",
+            symbol: "flag.fill", tint: .green, category: .logic,
+            howToPlay: "Each number tells how many of the 8 squares around it hide a mine. Open every safe square. Long-press (or use flag mode) to flag a mine. Tap a number whose mines are all flagged to open its other neighbours.",
+            makeView: { AnyView(MinesGameView(request: $0)) }),
+        GameInfo(
+            id: "binary", title: "Sun & Moon", tagline: "Balance every row and column",
+            symbol: "circle.lefthalf.filled", tint: .orange, category: .logic,
+            howToPlay: "Fill the grid with suns and moons. Every row and column has the same number of each, no three of the same sit side by side, and no two rows or columns are identical.",
+            makeView: { AnyView(BinaryGameView(request: $0)) }),
+        GameInfo(
+            id: "lights", title: "Lights Off", tagline: "Switch off every light",
+            symbol: "lightbulb.fill", tint: .yellow, category: .logic,
+            howToPlay: "Tapping a light flips it and its neighbours above, below, left and right. Turn every light off.",
+            makeView: { AnyView(LightsOutGameView(request: $0)) }),
+        // Words
+        GameInfo(
+            id: "crossword", title: "Crossword", tagline: "Fill the grid from the clues",
             symbol: "square.grid.3x3.square", tint: .indigo, category: .words,
             howToPlay: "Tap a square to pick a word, tap it again to switch between Across and Down. Type letters to fill the grid. Every answer fits its clue.",
             makeView: { AnyView(CrosswordGameView(request: $0)) }),
@@ -34,21 +58,39 @@ enum GameCatalog {
             howToPlay: "Drag across letters in a straight line to circle a word from the list. Harder levels hide words diagonally and backwards.",
             makeView: { AnyView(WordSearchGameView(request: $0)) }),
         GameInfo(
+            id: "scramble", title: "Scramble", tagline: "Unjumble five words",
+            symbol: "textformat.abc", tint: .blue, category: .words,
+            howToPlay: "Tap the letter tiles in order to spell the hidden word. Stuck? Show the clue for free, or use a hint to lock in the next letter.",
+            makeView: { AnyView(ScrambleGameView(request: $0)) }),
+        // Numbers
+        GameInfo(
             id: "sudoku", title: "Sudoku", tagline: "Classic number place",
             symbol: "number.square", tint: .orange, category: .numbers,
             howToPlay: "Fill every row, column and 3×3 box with the digits 1 to 9, with no repeats.",
             makeView: { AnyView(SudokuGameView(request: $0)) }),
         GameInfo(
-            id: "nonogram", title: "Pixel Logic", tagline: "Reveal the hidden picture",
-            symbol: "square.grid.4x3.fill", tint: .pink, category: .logic,
-            howToPlay: "Numbers show the runs of shaded squares in each row and column, in order. Shade squares to satisfy every number. Use the X mode to mark squares you know are empty.",
-            makeView: { AnyView(NonogramGameView(request: $0)) }),
+            id: "slide", title: "Slide Tiles", tagline: "Put the numbers back in order",
+            symbol: "square.grid.3x3.topleft.filled", tint: .purple, category: .numbers,
+            howToPlay: "Tap a tile in the same row or column as the gap to slide it. Arrange the tiles 1, 2, 3… left to right, top to bottom, with the gap last.",
+            makeView: { AnyView(SlideGameView(request: $0)) }),
+        // Quick play
         GameInfo(
-            id: "lights", title: "Lights Off", tagline: "Switch off every light",
-            symbol: "lightbulb.fill", tint: .yellow, category: .logic,
-            howToPlay: "Tapping a light flips it and its neighbours above, below, left and right. Turn every light off.",
-            makeView: { AnyView(LightsOutGameView(request: $0)) }),
+            id: "pairs", title: "Pairs", tagline: "Test your memory",
+            symbol: "rectangle.on.rectangle", tint: .mint, category: .quick,
+            howToPlay: "Flip two cards at a time. Matching pictures stay face up. Find every pair in as few turns as you can.",
+            makeView: { AnyView(PairsGameView(request: $0)) }),
+        GameInfo(
+            id: "maze", title: "Maze Runner", tagline: "Find the way out",
+            symbol: "point.topleft.down.to.point.bottomright.curvepath", tint: .cyan, category: .quick,
+            howToPlay: "Swipe or use the arrows to roll the ball through the corridors to the flag. Each swipe rolls until the next junction.",
+            makeView: { AnyView(MazeGameView(request: $0)) }),
     ]
+
+    /// A different game is featured each day, so no single game is "the" game.
+    static func featured(on day: DayKey = .today) -> GameInfo {
+        let index = Int(PuzzleSeed.hash("featured:\(day.year)-\(day.month)-\(day.day)") % UInt64(all.count))
+        return all[index]
+    }
 
     static func game(_ id: String) -> GameInfo? { all.first { $0.id == id } }
 }

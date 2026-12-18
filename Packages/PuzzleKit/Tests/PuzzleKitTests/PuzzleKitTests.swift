@@ -115,3 +115,82 @@ final class PuzzleKitTests: XCTestCase {
         for c in x.down { print("\(c.number)D \(c.clue) (\(c.length)) = \(c.answer)") }
     }
 }
+
+final class MoreGamesTests: XCTestCase {
+    func testMines() {
+        for d in Difficulty.allCases {
+            for n in 1...10 {
+                let b = MinesGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertGreaterThanOrEqual(b.opening.count, 9)
+                XCTAssertTrue(b.opening.isDisjoint(with: b.mines))
+                XCTAssertEqual(b, MinesGenerator.generate(seed: UInt64(n), difficulty: d))
+            }
+        }
+    }
+
+    func testSlideSolvableAndScrambled() {
+        for d in Difficulty.allCases {
+            for n in 1...10 {
+                let p = SlideGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertFalse(p.isSolved)
+                XCTAssertEqual(Set(p.tiles), Set(0..<(p.size * p.size)))
+                // Parity check: solvable configurations only.
+                let tiles = p.tiles.filter { $0 != 0 }
+                var inv = 0
+                for i in 0..<tiles.count { for j in (i + 1)..<tiles.count where tiles[i] > tiles[j] { inv += 1 } }
+                let gapRowFromBottom = p.size - p.gap / p.size
+                if p.size % 2 == 1 { XCTAssertEqual(inv % 2, 0) } else { XCTAssertEqual((inv + gapRowFromBottom) % 2, 1) }
+            }
+        }
+        var p = SlidePuzzle.solved(size: 3)
+        XCTAssertTrue(p.slide(2))     // slide column down into gap
+        XCTAssertEqual(p.tiles, [1, 2, 0, 4, 5, 3, 7, 8, 6])
+        XCTAssertFalse(p.slide(4))
+    }
+
+    func testPairs() {
+        for d in Difficulty.allCases {
+            let deck = PairsGenerator.generate(seed: 3, difficulty: d)
+            XCTAssertEqual(deck.cards.count, deck.rows * deck.cols)
+            for v in Set(deck.cards) { XCTAssertEqual(deck.cards.filter { $0 == v }.count, 2) }
+            XCTAssertTrue(deck.cards.allSatisfy { $0 < PairsGenerator.symbolCount })
+        }
+    }
+
+    func testScramble() {
+        for d in Difficulty.allCases {
+            let round = ScrambleGenerator.generate(seed: 9, difficulty: d)
+            XCTAssertEqual(round.items.count, 5)
+            for item in round.items {
+                XCTAssertEqual(item.letters.sorted().joined(), String(item.answer.sorted()))
+                XCTAssertNotEqual(item.letters.joined(), item.answer)
+            }
+        }
+    }
+
+    func testMazeIsPerfect() {
+        for d in Difficulty.allCases {
+            let m = MazeGenerator.generate(seed: 5, difficulty: d)
+            // A perfect maze on N cells has exactly N-1 passages.
+            let passages = m.open.map { $0.nonzeroBitCount }.reduce(0, +) / 2
+            XCTAssertEqual(passages, m.rows * m.cols - 1)
+            let path = m.solution()
+            XCTAssertEqual(path.first, m.start)
+            XCTAssertEqual(path.last, m.goal)
+        }
+    }
+
+    func testBinaryUnique() {
+        for d in Difficulty.allCases {
+            for n in 1...4 {
+                let p = BinaryGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertTrue(BinaryPuzzle.isValid(p.solution, size: p.size))
+                for i in 0..<p.givens.count where p.givens[i] != -1 { XCTAssertEqual(p.givens[i], p.solution[i]) }
+                var g = p.givens
+                var rng = SeededRandom(seed: 0)
+                XCTAssertEqual(BinarySolver.search(&g, n: p.size, limit: 2, rng: &rng, randomize: false), 1)
+                XCTAssertLessThan(p.givens.filter { $0 != -1 }.count, p.size * p.size / 2 + 4)
+            }
+        }
+    }
+}

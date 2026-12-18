@@ -17,6 +17,10 @@ struct HubView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     StatsHeader()
+                    FeaturedCard(game: GameCatalog.featured()) { game in
+                        playing = ActiveGame(game: game, request: PuzzleRequest(
+                            gameID: game.id, difficulty: .medium, mode: .daily(.today)))
+                    }
                     DailyRow { game in
                         playing = ActiveGame(game: game, request: PuzzleRequest(
                             gameID: game.id, difficulty: .medium, mode: .daily(.today)))
@@ -78,6 +82,35 @@ private struct StatsHeader: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct FeaturedCard: View {
+    @Environment(ProgressStore.self) private var progress
+    let game: GameInfo
+    let onPlay: (GameInfo) -> Void
+
+    var body: some View {
+        Button { onPlay(game) } label: {
+            HStack(spacing: 16) {
+                Image(systemName: game.symbol)
+                    .font(.system(size: 34))
+                    .foregroundStyle(.white)
+                    .frame(width: 72, height: 72)
+                    .background(.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 18))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("GAME OF THE DAY").font(.caption.bold()).opacity(0.8)
+                    Text(game.title).font(.title2.bold())
+                    Text(progress.isDailyDone(game.id) ? "Solved today ✓" : game.tagline).font(.subheadline).opacity(0.9)
+                }
+                Spacer()
+                Image(systemName: "play.circle.fill").font(.largeTitle)
+            }
+            .foregroundStyle(.white)
+            .padding()
+            .background(game.tint.gradient, in: RoundedRectangle(cornerRadius: 24))
+        }
+        .buttonStyle(.plain)
     }
 }
 

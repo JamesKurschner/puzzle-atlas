@@ -1,17 +1,28 @@
 # Puzzle Nook (working title)
 
-An offline, single-player iOS puzzle collection. Crossword is the flagship, and the
-app is built so new games plug in with one view and one catalog entry.
+An offline, single-player iOS puzzle collection. Every game is an equal part of the
+collection (the hub features a different "game of the day"), and new games plug in with
+one view and one catalog entry.
 
-**Games in v1**
+**Games in v0.2 (11)**
 
-| Game | What it is | Content |
+| Category | Game | What it is |
 |---|---|---|
-| Crossword | Free-form crossword with a custom keyboard, Check and letter hints | Generated on device from 340+ original clues |
-| Word Seek | Themed word search (drag to circle) | Generated from the same word list, 12 themes |
-| Sudoku | 9×9 with notes, mistakes counter, digit counts | Generated, always a single solution |
-| Pixel Logic | Picture-logic grid (5×5 to 10×10) with fill/X modes | Generated, always solvable without guessing |
-| Lights Off | Toggle-the-neighbours puzzle | Generated, always solvable |
+| Logic | Pixel Logic | Shade squares to match row/column runs and reveal a picture |
+| Logic | Mine Field | Numbers count neighbouring mines; open every safe square |
+| Logic | Sun & Moon | Binary grid: balance each row/column, no three in a row |
+| Logic | Lights Off | Each tap flips a light and its neighbours |
+| Words | Crossword | Free-form crossword from 360 original clues |
+| Words | Word Seek | Themed word search (12 themes) |
+| Words | Scramble | Unjumble five words, clue available |
+| Numbers | Sudoku | 9×9 with notes and digit counts |
+| Numbers | Slide Tiles | 3×3 to 5×5 sliding number puzzle |
+| Quick Play | Pairs | Memory match with 24 picture cards |
+| Quick Play | Maze Runner | Swipe a ball through a generated maze |
+
+All puzzles are generated on the device and checked by tests: sudoku and Sun & Moon
+always have exactly one answer, Pixel Logic never needs guessing, slide and light
+puzzles are always solvable, Mine Field always starts with a safe opening.
 
 Every game has Easy / Medium / Hard, unlimited numbered levels, and a **daily puzzle**
 (the same for everyone on a given date). The hub shows a daily streak, solved count and hints.
@@ -102,9 +113,9 @@ cd Packages/PuzzleKit && swift test
 3. Add one `GameInfo(...)` entry to `GameCatalog.all`. The hub, daily row,
    levels, timer, hints, streaks and ads all work automatically.
 
-Good candidates for the next batch: word ladder, anagram/word wheel, kakuro,
-killer sudoku, number-link paths, bridges, minesweeper-style logic, slide puzzle,
-memory match, maze, mini crossword (5×5), cryptogram.
+Good candidates for the next batch: word ladder, word wheel, kakuro, killer sudoku,
+number-link paths, bridges, cryptogram, mini 5×5 crossword, tangram-style shapes,
+number merge, solitaire-style card patience, block-fit puzzles.
 
 ## Crossword content
 
@@ -115,9 +126,8 @@ content upgrade.
 
 ## Status
 
-- Puzzle engines: compiled and tested on Swift 6.0 (Linux): 7 tests pass, covering
-  determinism, crossword validity (no stray words, connected grid), unique sudoku
-  solutions, logic-solvable picture puzzles and solvable light puzzles.
+- Puzzle engines: compiled and tested on Swift 6.0 (Linux): 13 tests pass, covering
+  every game's generator (determinism, validity, unique or guaranteed solutions).
 - iOS app (SwiftUI): written for iOS 17, **not yet compiled in Xcode**, because the
   first build was made on Linux. Expect a few small compile fixes on the first
   Xcode build; the GitHub workflow will show them too.

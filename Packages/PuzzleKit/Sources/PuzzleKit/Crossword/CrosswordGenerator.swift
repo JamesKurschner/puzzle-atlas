@@ -76,12 +76,12 @@ public struct CrosswordGenerator {
 // MARK: - Board (sparse, unbounded during construction)
 
 private struct Board {
-    struct Placement { let start: GridPoint; let axis: Axis; let crossings: Int }
-    struct Placed { let entry: WordEntry; let start: GridPoint; let axis: Axis }
+    struct Placement { let start: GridPoint; let axis: WordAxis; let crossings: Int }
+    struct Placed { let entry: WordEntry; let start: GridPoint; let axis: WordAxis }
 
     let maxSize: Int
     var letters: [GridPoint: Character] = [:]
-    var usage: [GridPoint: Set<Axis>] = [:]
+    var usage: [GridPoint: Set<WordAxis>] = [:]
     var placed: [Placed] = []
     var minR = 0, maxR = 0, minC = 0, maxC = 0
 
@@ -98,7 +98,7 @@ private struct Board {
         return Double(placed.count) * 10 + Double(crossingCount) * 3 + density * 20 + squareness * 5
     }
 
-    mutating func place(_ entry: WordEntry, at start: GridPoint, axis: Axis) {
+    mutating func place(_ entry: WordEntry, at start: GridPoint, axis: WordAxis) {
         let d = axis.delta
         for (i, ch) in entry.word.enumerated() {
             let p = GridPoint(start.row + d.dr * i, start.col + d.dc * i)
@@ -120,7 +120,7 @@ private struct Board {
         for (p, ch) in letters {
             let used = usage[p] ?? []
             for (i, wc) in chars.enumerated() where wc == ch {
-                for axis in [Axis.across, .down] where !used.contains(axis) {
+                for axis in [WordAxis.across, .down] where !used.contains(axis) {
                     let d = axis.delta
                     let start = GridPoint(p.row - d.dr * i, p.col - d.dc * i)
                     if let crossings = fits(chars, at: start, axis: axis) {
@@ -136,7 +136,7 @@ private struct Board {
     }
 
     /// Returns the number of crossings if the word can go here, else nil.
-    func fits(_ chars: [Character], at start: GridPoint, axis: Axis) -> Int? {
+    func fits(_ chars: [Character], at start: GridPoint, axis: WordAxis) -> Int? {
         let d = axis.delta
         let n = chars.count
         // Bounding box limit.

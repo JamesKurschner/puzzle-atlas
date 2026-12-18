@@ -4,7 +4,7 @@ import Foundation
 public struct CrosswordClue: Identifiable, Hashable, Codable, Sendable {
     public var id: String { "\(number)-\(axis.rawValue)" }
     public let number: Int
-    public let axis: Axis
+    public let axis: WordAxis
     public let start: GridPoint
     public let answer: String
     public let clue: String
@@ -38,7 +38,7 @@ public struct Crossword: Codable, Hashable, Sendable {
     }
 
     /// Clue running through `p` in the given direction.
-    public func clue(at p: GridPoint, axis: Axis) -> CrosswordClue? {
+    public func clue(at p: GridPoint, axis: WordAxis) -> CrosswordClue? {
         clues.first { $0.axis == axis && $0.cells.contains(p) }
     }
 

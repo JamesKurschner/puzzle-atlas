@@ -35,7 +35,7 @@ final class PuzzleKitTests: XCTestCase {
         }
         // Every run of 2+ open cells in the grid is a clue (no accidental words).
         let starts = Set(x.clues.map { "\($0.start.row),\($0.start.col),\($0.axis)" })
-        for axis in [Axis.across, .down] {
+        for axis in [WordAxis.across, .down] {
             let d = axis.delta
             for r in 0..<x.rows {
                 for c in 0..<x.cols {

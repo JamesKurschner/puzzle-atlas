@@ -7,7 +7,7 @@ final class CrosswordModel {
     let puzzle: Crossword
     var entries: [[Character?]]
     var selected: GridPoint
-    var axis: Axis = .across
+    var axis: WordAxis = .across
     var revealed: Set<GridPoint> = []
     var wrong: Set<GridPoint> = []
 

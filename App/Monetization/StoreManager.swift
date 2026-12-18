@@ -17,7 +17,7 @@ final class StoreManager {
     func start() async {
         updates?.cancel()
         updates = Task { [weak self] in
-            for await result in Transaction.updates {
+            for await result in StoreKit.Transaction.updates {
                 await self?.handle(result)
             }
         }
@@ -53,7 +53,7 @@ final class StoreManager {
         await refreshEntitlements()
     }
 
-    private func handle(_ result: VerificationResult<Transaction>) async {
+    private func handle(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = result else { return }
         if transaction.productID == Self.removeAdsID {
             setAdsRemoved(transaction.revocationDate == nil)
@@ -63,7 +63,7 @@ final class StoreManager {
 
     private func refreshEntitlements() async {
         var owned = false
-        for await result in Transaction.currentEntitlements {
+        for await result in StoreKit.Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.removeAdsID, t.revocationDate == nil {
                 owned = true
             }

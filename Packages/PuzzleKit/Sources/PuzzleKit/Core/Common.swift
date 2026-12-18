@@ -12,8 +12,8 @@ public struct GridPoint: Hashable, Codable, Sendable {
     public init(_ row: Int, _ col: Int) { self.row = row; self.col = col }
 }
 
-public enum Axis: String, Codable, Sendable {
+public enum WordAxis: String, Codable, Sendable {
     case across, down
     public var delta: (dr: Int, dc: Int) { self == .across ? (0, 1) : (1, 0) }
-    public var other: Axis { self == .across ? .down : .across }
+    public var other: WordAxis { self == .across ? .down : .across }
 }

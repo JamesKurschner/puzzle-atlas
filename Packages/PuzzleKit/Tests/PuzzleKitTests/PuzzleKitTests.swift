@@ -270,3 +270,28 @@ final class BatchThreeTests: XCTestCase {
         return expr()
     }
 }
+
+final class BatchFourTests: XCTestCase {
+    func testStarsUnique() {
+        for d in Difficulty.allCases {
+            for n in 1...4 {
+                let p = StarsGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertEqual(StarsSolver.count(p, limit: 2), 1)
+                let stars = Set(p.solution.enumerated().map { $0.offset * p.size + $0.element })
+                XCTAssertTrue(p.isSolved(stars))
+                XCTAssertEqual(Set(p.regions).count, p.size)
+            }
+        }
+    }
+
+    func testTrail() {
+        for d in Difficulty.allCases {
+            for n in 1...10 {
+                let p = TrailGenerator.generate(seed: UInt64(n), difficulty: d)
+                XCTAssertTrue(p.isSolved(p.solution))
+                XCTAssertTrue(p.givens.contains(1) && p.givens.contains(p.count))
+                XCTAssertEqual(p, TrailGenerator.generate(seed: UInt64(n), difficulty: d))
+            }
+        }
+    }
+}

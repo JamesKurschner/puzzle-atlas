@@ -4,13 +4,14 @@ An offline, single-player iOS puzzle collection. Every game is an equal part of 
 collection (the hub features a different "game of the day"), and new games plug in with
 one view and one catalog entry.
 
-**Games in v0.3 (14)**
+**Games (16)**
 
 | Category | Game | What it is |
 |---|---|---|
 | Logic | Pixel Logic | Shade squares to match row/column runs and reveal a picture |
 | Logic | Mine Field | Numbers count neighbouring mines; open every safe square |
 | Logic | Sun & Moon | Binary grid: balance each row/column, no three in a row |
+| Logic | Star Fields | One star per row, column and colored field; stars never touch |
 | Logic | Lights Off | Each tap flips a light and its neighbours |
 | Words | Crossword | Free-form crossword from 360 original clues |
 | Words | Word Seek | Themed word search (12 themes) |
@@ -18,6 +19,7 @@ one view and one catalog entry.
 | Words | Code Breaker | Cryptogram: crack a letter-swap code |
 | Numbers | Sudoku | 9×9 with notes and digit counts |
 | Numbers | Slide Tiles | 3×3 to 5×5 sliding number puzzle |
+| Numbers | Number Trail | Fill 1 to N so each number touches the next |
 | Numbers | Target Number | Combine numbers with + − × ÷ to hit the target |
 | Quick Play | Color Sort | Pour balls between tubes until each holds one color |
 | Quick Play | Pairs | Memory match with 24 picture cards |
@@ -135,7 +137,7 @@ content upgrade.
 
 ## Status
 
-- Puzzle engines: compiled and tested on Swift 6.0 (Linux): 17 tests pass, covering
+- Puzzle engines: compiled and tested on Swift 6.0 (Linux): 19 tests pass, covering
   every game's generator (determinism, validity, unique or guaranteed solutions).
 - iOS app (SwiftUI): builds on GitHub's macOS runners. Every push also launches the app
   in an iPhone simulator and screenshots the hub and every game to the `ci-screenshots`

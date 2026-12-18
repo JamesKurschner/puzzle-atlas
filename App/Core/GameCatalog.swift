@@ -46,6 +46,16 @@ enum GameCatalog {
             symbol: "lightbulb.fill", tint: .yellow, category: .logic,
             howToPlay: "Tapping a light flips it and its neighbours above, below, left and right. Turn every light off.",
             makeView: { AnyView(LightsOutGameView(request: $0)) }),
+        GameInfo(
+            id: "stars", title: "Star Fields", tagline: "One star per row, column and field",
+            symbol: "star.square.on.square", tint: Color(red: 0.85, green: 0.55, blue: 0.1), category: .logic,
+            howToPlay: "Place one star in every row, every column and every colored field. Stars can't touch each other, not even at the corners. Tap once to mark a square as empty, twice for a star.",
+            makeView: { AnyView(StarsGameView(request: $0)) }),
+        GameInfo(
+            id: "trail", title: "Number Trail", tagline: "Connect 1 to the end",
+            symbol: "point.3.connected.trianglepath.dotted", tint: Color(red: 0.2, green: 0.6, blue: 0.45), category: .numbers,
+            howToPlay: "Fill every square with the numbers 1 up to the last, so each number touches the next one, sideways or diagonally. Bold numbers are fixed.",
+            makeView: { AnyView(TrailGameView(request: $0)) }),
         // Words
         GameInfo(
             id: "crossword", title: "Crossword", tagline: "Fill the grid from the clues",

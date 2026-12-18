@@ -21,7 +21,7 @@ private struct StarsPlay: View {
         Color(red: 0.98, green: 0.80, blue: 0.80), Color(red: 0.80, green: 0.90, blue: 0.98),
         Color(red: 0.82, green: 0.95, blue: 0.82), Color(red: 0.99, green: 0.93, blue: 0.75),
         Color(red: 0.90, green: 0.84, blue: 0.98), Color(red: 0.80, green: 0.95, blue: 0.94),
-        Color(red: 0.99, green: 0.86, blue: 0.72), Color(red: 0.92, green: 0.92, blue: 0.86),
+        Color(red: 0.86, green: 0.78, blue: 0.68), Color(red: 0.88, green: 0.88, blue: 0.88),
         Color(red: 0.96, green: 0.82, blue: 0.93),
     ]
 

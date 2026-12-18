@@ -36,8 +36,9 @@ private struct TargetPlay: View {
             .controlBar()
             VStack(spacing: 4) {
                 Text("TARGET").font(.caption.bold()).foregroundStyle(.secondary)
-                Text("\(puzzle.target)").font(.system(size: 64, weight: .heavy, design: .rounded)).foregroundStyle(.tint)
+                Text("\(puzzle.target)").font(.system(size: 64, weight: .heavy, design: .rounded)).foregroundStyle(.primary)
                     .contentTransition(.numericText())
+                Capsule().fill(.tint).frame(width: 60, height: 5)
             }
             .frame(maxWidth: .infinity)
             .boardCard(padding: 14)

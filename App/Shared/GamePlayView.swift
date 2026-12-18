@@ -44,26 +44,21 @@ struct GamePlayView: View {
                     ToolbarItem(placement: .principal) {
                         VStack(spacing: 0) {
                             Text("\(game.title)").font(.headline)
-                            Text("\(place.destination.flag) \(request.title)").font(.caption2).foregroundStyle(.secondary)
+                            TimelineView(.periodic(from: startDate, by: 1)) { ctx in
+                                Text("\(place.destination.flag) \(request.title) · \((finishSeconds ?? Int(ctx.date.timeIntervalSince(startDate))).clockString)")
+                                    .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                            }
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
                         .background(.regularMaterial, in: Capsule())
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        HStack(spacing: 8) {
-                            TimelineView(.periodic(from: startDate, by: 1)) { ctx in
-                                Label((finishSeconds ?? Int(ctx.date.timeIntervalSince(startDate))).clockString, systemImage: "timer")
-                                    .font(.footnote.weight(.semibold).monospacedDigit())
-                                    .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(.regularMaterial, in: Capsule())
-                            }
-                            Button { showHelp = true } label: {
-                                Image(systemName: "questionmark").font(.headline)
-                                    .frame(width: 34, height: 34)
-                                    .background(.regularMaterial, in: Circle())
-                            }
-                            .accessibilityLabel("How to play")
+                        Button { showHelp = true } label: {
+                            Image(systemName: "questionmark").font(.headline)
+                                .frame(width: 34, height: 34)
+                                .background(.regularMaterial, in: Circle())
                         }
+                        .accessibilityLabel("How to play")
                     }
                 }
                 .overlay {

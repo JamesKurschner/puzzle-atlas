@@ -17,6 +17,21 @@ struct HubView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    let night = DestinationTheme.forDestination(progress.position.current.index).night
+                    HStack {
+                        Text("Puzzle Atlas")
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(night ? .white : .primary)
+                            .shadow(color: .black.opacity(night ? 0.4 : 0), radius: 4)
+                        Spacer()
+                        Button { showSettings = true } label: {
+                            Image(systemName: "gearshape.fill").font(.title3)
+                                .frame(width: 40, height: 40)
+                                .background(.regularMaterial, in: Circle())
+                        }
+                        .accessibilityLabel("Settings")
+                        .tint(.primary)
+                    }
                     NavigationLink(value: "passport") { JourneyCard() }
                         .buttonStyle(.plain)
                     StatsHeader()
@@ -32,7 +47,7 @@ struct HubView: View {
                         let games = GameCatalog.all.filter { $0.category == category }
                         if !games.isEmpty {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(category.rawValue).font(.title3.bold())
+                                Text(category.rawValue).font(.title3.bold()).sectionChip()
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                                     ForEach(games) { game in
                                         NavigationLink(value: game.id) { GameCard(game: game) }
@@ -46,10 +61,7 @@ struct HubView: View {
                 .padding()
             }
             .background { DestinationBackdrop(destination: progress.position.current.index) }
-            .navigationTitle("Puzzle Atlas")
-            .toolbar {
-                Button("Settings", systemImage: "gearshape") { showSettings = true }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { id in
                 if id == "passport" {
                     PassportView()
@@ -161,9 +173,9 @@ private struct DailyRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Today's puzzles").font(.title3.bold())
+                Text("Today's puzzles").font(.title3.bold()).sectionChip()
                 Spacer()
-                Text(Date.now, format: .dateTime.month().day()).foregroundStyle(.secondary)
+                Text(Date.now, format: .dateTime.month().day()).font(.subheadline.weight(.semibold)).sectionChip()
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {

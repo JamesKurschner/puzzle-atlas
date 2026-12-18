@@ -61,6 +61,10 @@ extension View {
     func boardCard(padding: CGFloat = 10) -> some View { modifier(BoardCard(padding: padding)) }
     func controlBar() -> some View { modifier(ControlBar()) }
     func captionChip() -> some View { modifier(CaptionChip()) }
+    /// Section title that stays readable on any scenery.
+    func sectionChip() -> some View {
+        padding(.horizontal, 12).padding(.vertical, 5).background(.regularMaterial, in: Capsule())
+    }
 }
 
 // MARK: - Buttons
@@ -76,15 +80,15 @@ struct PillButtonStyle: ButtonStyle {
             .labelStyle(.titleAndIcon)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .foregroundStyle(prominent ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+            .foregroundStyle(prominent ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
             .background {
                 if prominent {
                     Capsule().fill(.tint)
                 } else {
-                    Capsule().fill(.background.opacity(0.7))
+                    Capsule().fill(.background.opacity(0.85))
                 }
             }
-            .overlay(Capsule().strokeBorder(.tint.opacity(prominent ? 0 : 0.25), lineWidth: 1))
+            .overlay(Capsule().strokeBorder(.tint.opacity(prominent ? 0 : 0.5), lineWidth: 1.5))
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.spring(duration: 0.2), value: configuration.isPressed)

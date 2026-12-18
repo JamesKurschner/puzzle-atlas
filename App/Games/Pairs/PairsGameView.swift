@@ -65,7 +65,7 @@ private struct PairsPlay: View {
             }
         }
         .opacity(matched.contains(i) ? 0.45 : 1)
-        .rotation3DEffect(.degrees(shown ? 0 : 180), axis: (x: 0, y: 1, z: 0))
+        .scaleEffect(x: shown ? 1 : 0.94, y: 1)
         .animation(.easeInOut(duration: 0.25), value: shown)
         .padding(size * 0.05)
         .frame(width: size, height: size)

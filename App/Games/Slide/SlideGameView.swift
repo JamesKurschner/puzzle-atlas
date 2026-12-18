@@ -34,7 +34,7 @@ private struct SlidePlay: View {
                 HintButton { hint() }
             }
             SquareBoard(rows: puzzle.size, cols: puzzle.size) { size in
-                ZStack(alignment: .topLeading) {
+                ZStack {
                     ForEach(1..<(puzzle.size * puzzle.size), id: \.self) { value in
                         let i = puzzle.tiles.firstIndex(of: value)!
                         let home = value - 1 == i
@@ -49,10 +49,11 @@ private struct SlidePlay: View {
                                 }
                             }
                             .foregroundStyle(.white)
-                            .offset(x: CGFloat(i % puzzle.size) * size + 3, y: CGFloat(i / puzzle.size) * size + 3)
+                            .position(x: (CGFloat(i % puzzle.size) + 0.5) * size, y: (CGFloat(i / puzzle.size) + 0.5) * size)
                             .onTapGesture { tap(i) }
                     }
                 }
+                .frame(width: size * CGFloat(puzzle.size), height: size * CGFloat(puzzle.size))
                 .animation(.spring(duration: 0.18), value: puzzle.tiles)
             }
             .padding(6)
